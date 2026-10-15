@@ -71,7 +71,7 @@ public static partial class SvgExporter
         var to = model.Node(edge.To)!;
         var start = ClassDiagramGeometry.Anchor(from, ClassDiagramGeometry.Center(to));
         var end = ClassDiagramGeometry.Anchor(to, ClassDiagramGeometry.Center(from));
-        sb.Append($"<g data-class-relationship=\"{Esc(edge.Key)}\"><line x1=\"{N(start.X)}\" y1=\"{N(start.Y)}\" x2=\"{N(end.X)}\" y2=\"{N(end.Y)}\" stroke=\"{palette.Edge}\"");
+        sb.Append($"<g data-class-relationship=\"{Esc(edge.Key)}\"><line data-from=\"{Esc(edge.From)}\" data-to=\"{Esc(edge.To)}\" x1=\"{N(start.X)}\" y1=\"{N(start.Y)}\" x2=\"{N(end.X)}\" y2=\"{N(end.Y)}\" stroke=\"{palette.Edge}\"");
         if (relation.Dashed) sb.Append(" stroke-dasharray=\"5,4\"");
         sb.Append("/>\n");
         foreach (var (decoration, tip, toward) in new[] { (relation.FromEnd, start, end), (relation.ToEnd, end, start) })
@@ -94,8 +94,9 @@ public static partial class SvgExporter
         {
             if (model.ClassOptions?.HierarchicalNamespaces == false && !group.IsExplicit) continue;
             var bounds = GraphGroupGeometry.Bounds(model, group);
-            sb.Append($"<rect data-namespace=\"{Esc(group.Id)}\" x=\"{N(bounds.X)}\" y=\"{N(bounds.Y)}\" width=\"{N(bounds.Width)}\" height=\"{N(bounds.Height)}\" fill=\"none\" stroke=\"{palette.NodeStroke}\" stroke-dasharray=\"4,2\"/>\n");
+            sb.Append($"<g data-namespace=\"{Esc(group.Id)}\"><rect data-namespace=\"{Esc(group.Id)}\" x=\"{N(bounds.X)}\" y=\"{N(bounds.Y)}\" width=\"{N(bounds.Width)}\" height=\"{N(bounds.Height)}\" fill=\"none\" stroke=\"{palette.NodeStroke}\" stroke-dasharray=\"4,2\"/>\n");
             ClassText(sb, group.Title ?? group.Id, bounds.X + 8, bounds.Y + 6, 12, palette.MutedText, "start");
+            sb.Append("</g>\n");
         }
         foreach (var note in model.Nodes.Where(n => n.Class?.Kind == ClassNodeKind.Note && n.Class.NoteFor is not null))
         {

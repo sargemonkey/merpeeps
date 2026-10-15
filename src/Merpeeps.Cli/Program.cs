@@ -40,6 +40,7 @@ try
         "layout-engines" or "engines" => ListEngines(),
         "adopt" => Adopt(rest),
         "svg" => Svg(rest),
+        "docx" => Docx(rest),
         "bake" => Bake(rest),
         "preview" => Preview(rest),
         "open" => Open(rest),
@@ -86,6 +87,7 @@ static int Usage()
           merpeeps bake <file>                 plain mermaid with the styling baked in
           merpeeps svg <file>                  render to SVG — styling and icons included
           merpeeps svg <file> --theme dark --transparent  dark appearance, no painted outer canvas
+          merpeeps docx <file> --out <file.docx>  editable native Word shapes for Flowchart, State, Class and ER
           merpeeps preview <file>              self-contained HTML, rendered by real mermaid
           merpeeps preview <file> --plain      as a stock renderer draws it, ignoring Merpeeps
 
@@ -508,6 +510,38 @@ static int Svg(string[] a)
         File.WriteAllText(outPath, svg);
         Console.Error.WriteLine($"merpeeps: wrote {outPath}");
     }
+    return 0;
+}
+
+/// <summary>
+/// Export native editable Word objects without starting Office.
+/// </summary>
+static int Docx(string[] arguments)
+{
+    string? input = null; string? output = null; string? theme = null;
+    for (var i = 0; i < arguments.Length; i++)
+    {
+        var argument = arguments[i];
+        if (argument is "--out" or "-o" or "--theme" or "-t")
+        {
+            if (++i >= arguments.Length || arguments[i].StartsWith('-'))
+                return Fail($"{argument} requires a value");
+            if (argument is "--out" or "-o") output = arguments[i]; else theme = arguments[i];
+        }
+        else if (argument.StartsWith('-')) return Fail($"unknown docx option: {argument}");
+        else if (input is not null) return Fail("docx requires exactly one input file");
+        else input = argument;
+    }
+    if (input is null) return Fail("docx requires a file");
+    if (!File.Exists(input)) return Fail($"no such file: {input}");
+    output ??= Path.ChangeExtension(input, ".docx");
+    var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    if (Path.GetFullPath(input).Equals(Path.GetFullPath(output), comparison))
+        return Fail("Word output must not overwrite the Mermaid source.");
+    var result = WordExporter.Export(MerpeepsDocument.Load(File.ReadAllText(input)), theme);
+    File.WriteAllBytes(output, result.Document);
+    foreach (var warning in result.Warnings) Console.Error.WriteLine("merpeeps: " + warning);
+    Console.Error.WriteLine($"merpeeps: wrote {output} (native editable Word objects)");
     return 0;
 }
 

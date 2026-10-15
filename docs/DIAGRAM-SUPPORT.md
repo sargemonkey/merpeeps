@@ -46,6 +46,12 @@ must not be coerced into graph nodes to expose an operation that does not match
 their semantics. `CanLayout` reports generic graph layout capability, not whether
 a family can be shown or edited.
 
+Native editable Word `.docx` export initially covers Flowchart, State, Class and
+ER. It preserves graphical objects and editable labels, not Mermaid semantics
+or automatic source round trips. Other families are explicitly unavailable for
+Word export rather than silently rasterized. Native SVG coverage remains
+separate and continues to cover all catalog families.
+
 Packed-package consumer tests exercise empty and populated fixtures for every
 dialect. This proves package wiring and representative round trips, not every
 shape, theme, input gesture or upstream grammar production.

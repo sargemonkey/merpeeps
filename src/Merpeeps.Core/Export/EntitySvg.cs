@@ -61,7 +61,7 @@ public static partial class SvgExporter
     {
         var relation = edge.EntityRelationship!;
         var route = EntityDiagramGeometry.Route(model, edge);
-        output.Append($"<g data-er-relationship=\"{Esc(edge.Key)}\"><polyline points=\"")
+        output.Append($"<g data-er-relationship=\"{Esc(edge.Key)}\"><polyline data-from=\"{Esc(edge.From)}\" data-to=\"{Esc(edge.To)}\" points=\"")
             .Append(string.Join(" ", route.Select(p => $"{N(p.X)},{N(p.Y)}")))
             .Append($"\" fill=\"none\" stroke=\"{palette.Edge}\"");
         if (!relation.Identifying) output.Append(" stroke-dasharray=\"5,4\"");

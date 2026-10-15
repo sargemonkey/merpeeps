@@ -27,7 +27,8 @@ coding agents.
 - **Enhance diagrams:** colors, icons, labels and type-specific presentation
   settings, with light/dark app appearance.
 - **Export and share:** editable Mermaid source, plain or style-baked Mermaid,
-  standalone SVG and offline HTML previews.
+  standalone SVG, native editable Word documents for supported graph families,
+  and offline HTML previews.
 - **Control layout:** move supported nodes and groups, apply automatic layouts,
   and multi-select, align or distribute elements in Flowchart, State, Class and
   ER diagrams. Other families use their own data, ordering or placement rules.
@@ -65,6 +66,7 @@ then save the editable source or export a shareable result.
 | Mermaid `.mmd` | Editable diagram source with Merpeeps enhancements and saved presentation |
 | Plain or style-baked Mermaid `.mmd` | Source for standard Mermaid tooling; baking converts supported colors to native styling and reports dropped enhancements |
 | SVG `.svg` | Standalone vector output with diagram styling, icons and saved placement |
+| Word `.docx` | Native editable shapes, text and connectors for Flowchart, State, Class and ER; no image substitution |
 | Offline HTML `.html` | CLI-generated, self-contained Mermaid reference preview, with metadata-aware rendering where supported |
 
 SVG export offers document/light/dark appearance and an independent transparent
@@ -149,6 +151,7 @@ The CLI is named `merpeeps`. From the repository's `src` directory:
 dotnet run --project Merpeeps.Cli -- capabilities diagram.mmd
 dotnet run --project Merpeeps.Cli -- svg diagram.mmd --out diagram.svg
 dotnet run --project Merpeeps.Cli -- svg diagram.mmd --theme dark --transparent --out diagram.svg
+dotnet run --project Merpeeps.Cli -- docx diagram.mmd --out diagram.docx
 dotnet run --project Merpeeps.Cli -- preview diagram.mmd --out diagram.html
 ```
 
@@ -159,6 +162,11 @@ upstream parser.
 The MCP server exposes supported operations to coding agents over stdio.
 See the [user guide](docs/GUIDE.md) for server configuration, edit operations,
 layout engines and command options.
+
+Native Word export is a one-way export. Labels and graphical objects remain
+editable in Word, but Word edits do not automatically update Mermaid source.
+Page fitting, fonts and client rendering can differ. Unsupported families or
+graphics are reported rather than silently replaced with an image.
 
 ## Libraries and integrations
 

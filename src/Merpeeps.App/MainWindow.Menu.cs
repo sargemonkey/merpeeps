@@ -54,6 +54,7 @@ public partial class MainWindow
         On("MenuExport", async () => await ExportPlain());
         On("MenuExportBaked", async () => await ExportBaked());
         On("MenuExportSvg", async () => await ExportSvg());
+        On("MenuExportWord", async () => await ExportWord());
         On("MenuSample", () => { if (CanLeaveInspectorDraft()) LoadSource(Sample, null); });
         On("MenuExit", () =>
         {
@@ -860,6 +861,39 @@ public partial class MainWindow
         Need<TextBlock>("StatusText").Text =
             $"exported {Path.GetFileName(file.Path.LocalPath)}";
     }
+
+    private async Task ExportWord()
+    {
+        if (!CanSaveCurrentDiagram()) return;
+        if (_canvas.Model is not { } model) return;
+        WordExportResult result;
+        try { result = WordForExport(); }
+        catch (NotSupportedException error)
+        {
+            ShowInfo("Word export unavailable", error.Message + "\n\nNothing was written. The source and diagram remain unchanged.");
+            return;
+        }
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export editable Word document",
+            DefaultExtension = "docx",
+            SuggestedFileName = Path.GetFileNameWithoutExtension(_path ?? "diagram") + ".docx",
+            FileTypeChoices = [new FilePickerFileType("Word document") { Patterns = ["*.docx"] }],
+        });
+        if (file is null) return;
+        if (_path is not null && Path.GetFullPath(file.Path.LocalPath).Equals(Path.GetFullPath(_path),
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        {
+            ShowInfo("Word export unavailable", "The Word document must not replace the Mermaid source.");
+            return;
+        }
+        await File.WriteAllBytesAsync(file.Path.LocalPath, result.Document);
+        Need<TextBlock>("StatusText").Text = $"exported {Path.GetFileName(file.Path.LocalPath)}"
+            + (result.Warnings.Count == 0 ? "" : " · " + string.Join(" ", result.Warnings));
+    }
+
+    internal WordExportResult WordForExport() =>
+        WordExporter.Export(_canvas.Model ?? throw new InvalidOperationException("Open a diagram before exporting."));
 
     internal string SvgForExport()
     {

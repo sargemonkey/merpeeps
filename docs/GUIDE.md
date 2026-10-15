@@ -486,6 +486,33 @@ without one are unaffected.
 
 ---
 
+## Exporting an editable Word document
+
+**File > Export editable Word document...** writes a `.docx` containing native
+Word shapes, text boxes, groups and endpoint-linked connectors for Flowchart,
+State, Class and ER. Class/ER rows remain editable text and drawing geometry,
+not Word tables. Unsupported families or graphics are rejected without an
+image replacement. The menu is disabled for unsupported families.
+
+```text
+merpeeps docx diagram.mmd --out diagram.docx
+merpeeps docx diagram.mmd --theme default --out diagram.docx
+```
+
+The MCP equivalent is `merpeeps_docx(path, outPath, theme)`. Source files and
+saved geometry are unchanged. Word does not need to be installed to generate
+the document. The exporter has no production Office dependency and does not
+embed PNG/SVG media or hidden Mermaid source.
+
+The diagram is fitted to one page; large diagrams can produce a readability
+warning. Word fonts, text layout and connector behavior can differ from the
+native editor. Word edits are local to the exported document and do not
+round-trip into `.mmd`. Use a modern Word client; other DOCX viewers and older
+versions require separate compatibility checks. Word's dark-page display can
+remap ink in separate transparent label boxes while leaving fixed pastel fills
+unchanged. This known limitation can make labels unreadable in dark-page view;
+inspect the light-page appearance. Cross-mode contrast is not yet validated.
+
 ## Exporting a picture
 
 **File → Export as SVG** writes a standalone SVG, and `merpeeps svg <file>` does

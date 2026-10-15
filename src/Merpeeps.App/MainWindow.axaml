@@ -33,6 +33,8 @@
                   ToolTip.Tip="Write plain mermaid that keeps the colours, as native style statements every renderer understands. Positions and icons cannot be expressed in mermaid syntax and are dropped."/>
         <MenuItem Name="MenuExportSvg" Header="Export as S_VG…"
                   ToolTip.Tip="Write a picture of the diagram as you see it here, icons and all"/>
+        <MenuItem Name="MenuExportWord" Header="Export editable _Word document…"
+                  ToolTip.Tip="Native Word shapes, text and connectors for Flowchart, State, Class and ER. Word edits do not update the Mermaid source."/>
         <MenuItem Header="SVG export _options">
           <MenuItem Name="MenuSvgDocument" Header="_Document appearance" ToggleType="Radio" GroupName="SvgAppearance" IsChecked="True"/>
           <MenuItem Name="MenuSvgLight" Header="_Light appearance" ToggleType="Radio" GroupName="SvgAppearance"/>

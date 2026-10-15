@@ -397,7 +397,7 @@ public static partial class SvgExporter
         }
         if (route.Count == 2) sb.Append($"    <line x1=\"{N(ax)}\" y1=\"{N(ay)}\" x2=\"{N(bx)}\" y2=\"{N(by)}\" ");
         else sb.Append($"    <polyline points=\"{string.Join(" ", route.Select(point => $"{N(point.X)},{N(point.Y)}"))}\" fill=\"none\" ");
-        sb.Append($"stroke=\"{edgeInk}\" stroke-width=\"{N(width)}\"{dash}{head}/>\n");
+        sb.Append($"stroke=\"{edgeInk}\" stroke-width=\"{N(width)}\" data-from=\"{Esc(e.From)}\" data-to=\"{Esc(e.To)}\"{dash}{head}/>\n");
 
         if (m.RenderedGeometry?.EdgeLabel(m, e) is { } label)
         {

@@ -80,6 +80,26 @@ node text/stroke colors remain unchanged. Gantt still requires the host's
 explicit `evaluationContext`. Output is static: choose ink matching the intended
 light/dark destination rather than expecting a host theme change to recolor it.
 
+## Native editable Word documents
+
+```csharp
+var result = WordExporter.Export(model);
+File.WriteAllBytes("diagram.docx", result.Document);
+foreach (var warning in result.Warnings) Console.WriteLine(warning);
+```
+
+`WordExporter.Supports(model)` reports the initial family scope: Flowchart,
+State, Class and ER. `Export` produces native Word drawing shapes, editable
+text, nested groups and connected endpoints, not a picture. It reuses the
+native geometry projection and writes DrawingML/WordprocessingML using .NET
+ZIP/XML, with no production Office dependency. Unsupported graphics/families
+throw `NotSupportedException`; there is no raster fallback.
+
+The document fits one page and reports strong downscaling. It does not alter
+source/geometry or embed original source. Word editing does not round-trip to
+Mermaid, and schema validity alone does not establish every client's rendering
+or connector-routing behavior.
+
 ## Discover families and create an empty diagram
 
 `MermaidDiagramCatalog` describes the frozen **Mermaid 12.0.0 authoring target**:

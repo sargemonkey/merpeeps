@@ -6,7 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-No changes recorded after the preview release candidate.
+- Native editable Word `.docx` export for Flowchart, State, Class and ER through
+  the desktop, CLI and MCP: Word shapes, text, nested groups and endpoint-linked
+  connectors, without SVG/PNG substitution. Unsupported cases are explicit.
+- Microsoft Office schema validation and four-family host regression checks;
+  modern document compatibility settings preserve editable drawings on save.
+  Word-client layout/routing and source round trips are not universal parity.
+- Known Word limitation: dark-page display can remap separate transparent
+  textbox ink independently of fixed pastel fills. A native filled-shape text
+  association repair needs further light/dark/save/reopen coverage.
 
 ## [0.1.0-preview.2] - 2026-10-10
 

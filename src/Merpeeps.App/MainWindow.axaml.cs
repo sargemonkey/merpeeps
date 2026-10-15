@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Merpeeps.Core;
 using Merpeeps.Core.Editing;
+using Merpeeps.Core.Export;
 using Merpeeps.Core.Layout;
 using Merpeeps.Core.Model;
 
@@ -669,6 +670,7 @@ public partial class MainWindow : Window
         foreach (var menu in new[] { "MenuSaveAs", "MenuExport", "MenuExportBaked" })
             Need<MenuItem>(menu).IsEnabled = !pending && !unconnectedStateMarker;
         Need<MenuItem>("MenuExportSvg").IsEnabled = native && !pending && !unconnectedStateMarker;
+        Need<MenuItem>("MenuExportWord").IsEnabled = m is not null && WordExporter.Supports(m) && !pending && !unconnectedStateMarker;
         if (_canvas.IsWorkflowDiagram || _canvas.IsOwnershipDiagram || _canvas.IsStrategyDiagram || _canvas.IsSetGrammarDiagram || m?.Sequence is not null || m?.Chart is not null || m?.Outline is not null || m?.Temporal is not null || m?.Packet is not null || m?.Kanban is not null || m?.Requirements is not null || m?.GitDiagram is not null || m?.Sankey is not null || m?.Treemap is not null || m?.Blocks is not null || m?.Architecture is not null || m?.C4 is not null || m?.Gantt is not null)
         {
             Need<MenuItem>("MenuRelayout").IsEnabled = false;

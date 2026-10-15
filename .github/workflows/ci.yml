@@ -66,6 +66,9 @@ jobs:
       - name: MCP server smoke test
         run: node oracle/mcp-smoke.mjs src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
 
+      - name: Native editable Word exports through CLI and MCP
+        run: node oracle/native-word-test.mjs
+
       # The differentiated claim is that an agent can build diagrams with
       # minimal diffs. This exercises that end to end over real MCP stdio.
       - name: Agent workflow over MCP

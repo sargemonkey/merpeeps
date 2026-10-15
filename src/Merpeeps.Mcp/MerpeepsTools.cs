@@ -369,6 +369,32 @@ public static class MerpeepsTools
         }, Json);
     }
 
+    [McpServerTool(Name = "merpeeps_docx")]
+    [Description("Export Flowchart, State, Class or ER to DOCX containing native editable Word shapes, text and connectors. No SVG/PNG image replacement. Word edits do not update Mermaid source.")]
+    public static string Docx(
+        [Description("Absolute path to the .mmd source")] string path,
+        [Description("Absolute .docx output path; defaults to the source path with a .docx extension")] string? outPath = null,
+        [Description("Optional appearance theme; omitted uses document appearance")] string? theme = null)
+    {
+        if (!File.Exists(path)) return Err($"file not found: {path}");
+        var target = outPath ?? Path.ChangeExtension(path, ".docx");
+        var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (Path.GetFullPath(path).Equals(Path.GetFullPath(target), comparison))
+            return Err("Word output must not overwrite the Mermaid source.");
+        var source = File.ReadAllText(path);
+        if (NativeError(source) is { } error) return error;
+        WordExportResult result;
+        try { result = WordExporter.Export(MerpeepsDocument.Load(source), theme); }
+        catch (NotSupportedException unsupported) { return Err(unsupported.Message); }
+        File.WriteAllBytes(target, result.Document);
+        return JsonSerializer.Serialize(new
+        {
+            ok = true, path = target, bytes = result.Document.Length, nativeEditable = true,
+            warnings = result.Warnings,
+            note = "Native Word shapes/text/connectors. Word edits do not automatically update Mermaid source.",
+        }, Json);
+    }
+
     [McpServerTool(Name = "merpeeps_bake")]
     [Description("Rewrite Merpeeps styling as native mermaid `style` statements, so " +
                  "the colours survive in any renderer with no plugin. Lossy by " +

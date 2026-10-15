@@ -32,6 +32,7 @@ const CAPABILITIES = [
   { what: 'list layout engines',  cli: 'layout-engines', mcp: 'merpeeps_layout_engines' },
   { what: 'store positions',      cli: 'adopt',          mcp: 'merpeeps_set_positions' },
   { what: 'render to SVG',        cli: 'svg',            mcp: 'merpeeps_svg' },
+  { what: 'export editable Word', cli: 'docx',          mcp: 'merpeeps_docx' },
   { what: 'bake styling in',      cli: 'bake',           mcp: 'merpeeps_bake' },
   { what: 'open the editor',      cli: 'open',           mcp: 'merpeeps_open' },
 ];

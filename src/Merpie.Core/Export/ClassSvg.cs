@@ -94,7 +94,7 @@ public static partial class SvgExporter
         {
             if (model.ClassOptions?.HierarchicalNamespaces == false && !group.IsExplicit) continue;
             var bounds = GraphGroupGeometry.Bounds(model, group);
-            sb.Append($"<g data-namespace=\"{Esc(group.Id)}\"><rect data-namespace=\"{Esc(group.Id)}\" x=\"{N(bounds.X)}\" y=\"{N(bounds.Y)}\" width=\"{N(bounds.Width)}\" height=\"{N(bounds.Height)}\" fill=\"none\" stroke=\"{palette.NodeStroke}\" stroke-dasharray=\"4,2\"/>\n");
+            sb.Append($"<g data-namespace=\"{Esc(group.Id)}\"><rect x=\"{N(bounds.X)}\" y=\"{N(bounds.Y)}\" width=\"{N(bounds.Width)}\" height=\"{N(bounds.Height)}\" fill=\"none\" stroke=\"{palette.NodeStroke}\" stroke-dasharray=\"4,2\"/>\n");
             ClassText(sb, group.Title ?? group.Id, bounds.X + 8, bounds.Y + 6, 12, palette.MutedText, "start");
             sb.Append("</g>\n");
         }

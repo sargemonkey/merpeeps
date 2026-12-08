@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * How much of the Merpeeps style vocabulary can be expressed in native mermaid?
+ * How much of the Merpie style vocabulary can be expressed in native mermaid?
  *
- * `merpeeps bake` is only worth building if the mapping is real, so this measures
+ * `merpie bake` is only worth building if the mapping is real, so this measures
  * it rather than assuming. Each probe renders a diagram and asks whether the
  * requested paint actually landed — parsing without error is not the same as
  * taking effect, and several of these parse happily and do nothing.
@@ -71,7 +71,7 @@ const probes = [
 ];
 
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
 await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });
@@ -123,7 +123,7 @@ server.close();
 
 const pad = (s, n) => String(s).padEnd(n);
 const version = JSON.parse(readFileSync(join(here, 'node_modules/mermaid/package.json'))).version;
-console.log(`\nmermaid ${version} — what can \`merpeeps bake\` emit natively?\n`);
+console.log(`\nmermaid ${version} — what can \`merpie bake\` emit natively?\n`);
 console.log(pad('capability', 30) + pad('native?', 10) + 'observed');
 console.log('-'.repeat(110));
 for (const r of rows) console.log(pad(r.name, 30) + pad(r.ok ? 'YES' : 'no', 10) + r.detail);

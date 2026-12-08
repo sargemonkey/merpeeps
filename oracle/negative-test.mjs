@@ -1,4 +1,4 @@
-// Negative test: deliberately break Merpeeps and prove BOTH loops catch it.
+// Negative test: deliberately break Merpie and prove BOTH loops catch it.
 //
 // A green suite is worthless unless it can go red. This induces two real
 // violations and asserts the oracle reports them.
@@ -14,7 +14,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
-const PORT = Number(process.env.MERPEEPS_NEG_PORT ?? 8898);
+const PORT = Number(process.env.MERPIE_NEG_PORT ?? 8898);
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript',
                '.js': 'text/javascript', '.json': 'application/json' };
 
@@ -35,7 +35,7 @@ const server = await new Promise((resolve) => {
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await page.goto(`http://127.0.0.1:${PORT}/conformance.html`, { waitUntil: 'load' });
@@ -43,7 +43,7 @@ await page.waitForFunction(() => window.__CONF__, null, { timeout: 120_000 });
 
 const findings = await page.evaluate(async () => {
   const mermaid = (await import('./node_modules/mermaid/dist/mermaid.esm.mjs')).default;
-  const { inject, bodyOf } = await import('./merpeeps.mjs');
+  const { inject, bodyOf } = await import('./merpie.mjs');
   const samples = await (await fetch('./samples.json')).json();
   mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true });
 

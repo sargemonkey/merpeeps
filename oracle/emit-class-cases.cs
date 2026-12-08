@@ -1,10 +1,10 @@
-#:project ../src/Merpeeps.Core/Merpeeps.Core.csproj
+#:project ../src/Merpie.Core/Merpie.Core.csproj
 
 using System.Text.Json.Nodes;
-using Merpeeps.Core;
-using Merpeeps.Core.Model;
-using Merpeeps.Core.Editing;
-using Merpeeps.Core.Export;
+using Merpie.Core;
+using Merpie.Core.Model;
+using Merpie.Core.Editing;
+using Merpie.Core.Export;
 
 var output = new JsonArray();
 foreach (var dialect in new[] { "classDiagram", "classDiagram-v2" })
@@ -28,8 +28,8 @@ foreach (var dialect in new[] { "classDiagram", "classDiagram-v2" })
     history.Apply(new AddClassNamespaceCommand(new() { Id = "Domain", Title = "Domain objects" }));
     history.Apply(new SetClassNamespaceCommand(account, "Domain"));
     history.Apply(new AddClassElementCommand(ClassEditing.CreateNote("note", "First line\nSecond line", "Account")));
-    var saved = MerpeepsDocument.Save(draft.Source, draft.Model);
-    var reopened = MerpeepsDocument.Load(saved);
+    var saved = MerpieDocument.Save(draft.Source, draft.Model);
+    var reopened = MerpieDocument.Load(saved);
     if (reopened.Node("Account")!.Class!.Members.Count != 2 || reopened.Node("port") is null)
         throw new InvalidOperationException("Authoring lost typed class content.");
     JsonNode record = new JsonObject

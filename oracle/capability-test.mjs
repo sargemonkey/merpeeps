@@ -8,11 +8,11 @@ import { join, resolve } from 'node:path';
 const cliPath = process.argv[2];
 const mcpPath = process.argv[3];
 if (!cliPath) {
-  console.error('usage: node capability-test.mjs <merpeeps-exe> [Merpeeps.Mcp.dll]');
+  console.error('usage: node capability-test.mjs <merpie-exe> [Merpie.Mcp.dll]');
   process.exit(2);
 }
 
-const dir = mkdtempSync(join(tmpdir(), 'merpeeps-capabilities-'));
+const dir = mkdtempSync(join(tmpdir(), 'merpie-capabilities-'));
 const cli = (...args) => {
   const result = spawnSync(resolve(cliPath), args, {
     encoding: 'utf8', timeout: 30_000, maxBuffer: 8 * 1024 * 1024,
@@ -28,7 +28,7 @@ const okCli = (...args) => {
 const unsupported = join(dir, 'future.mmd');
 const positions = join(dir, 'positions.json');
 const svg = join(dir, 'existing.svg');
-const source = '---\nx-merpeeps:\n  spec: 1\n  future: {value: 0.5}\n' +
+const source = '---\nx-merpie:\n  spec: 1\n  future: {value: 0.5}\n' +
   '  style:\n    nodes:\n      Alice: {icon: "aws:lambda"}\n---\n' +
   'futureDiagram\n    title Work\n';
 const assertUnsupported = capabilities => {
@@ -165,16 +165,16 @@ try {
     });
     send({ jsonrpc: '2.0', method: 'notifications/initialized' });
     const listed = await request('tools/list', {});
-    assert.ok(listed.tools.some(t => t.name === 'merpeeps_capabilities'));
-    assertUnsupported((await tool('merpeeps_capabilities', { path: unsupported })).capabilities);
+    assert.ok(listed.tools.some(t => t.name === 'merpie_capabilities'));
+    assertUnsupported((await tool('merpie_capabilities', { path: unsupported })).capabilities);
 
     writeFileSync(svg, 'ORIGINAL SVG');
     for (const [name, extra] of [
-      ['merpeeps_describe', {}],
-      ['merpeeps_edit', { operationsJson: '[{"op":"addNode","id":"wrong"}]' }],
-      ['merpeeps_layout', {}],
-      ['merpeeps_svg', { outPath: svg }],
-      ['merpeeps_bake', { outPath: svg }],
+      ['merpie_describe', {}],
+      ['merpie_edit', { operationsJson: '[{"op":"addNode","id":"wrong"}]' }],
+      ['merpie_layout', {}],
+      ['merpie_svg', { outPath: svg }],
+      ['merpie_bake', { outPath: svg }],
     ]) {
       const result = await tool(name, { path: unsupported, ...extra });
       assert.equal(result.ok, false, `${name} must reject unsupported native work`);
@@ -183,30 +183,30 @@ try {
       assert.equal(readFileSync(svg, 'utf8'), 'ORIGINAL SVG');
     }
 
-    const validated = await tool('merpeeps_validate', { path: unsupported });
+    const validated = await tool('merpie_validate', { path: unsupported });
     assert.equal(validated.ok, true);
     assert.equal(validated.scope, 'metadata');
     assert.equal(validated.syntaxValidated, false);
     assertUnsupported(validated.capabilities);
-    const metadata = await tool('merpeeps_read_metadata', { path: unsupported });
-    assert.equal(JSON.parse(metadata.merpeeps).future.value, 0.5);
-    assert.equal((await tool('merpeeps_set_positions', {
+    const metadata = await tool('merpie_read_metadata', { path: unsupported });
+    assert.equal(JSON.parse(metadata.merpie).future.value, 0.5);
+    assert.equal((await tool('merpie_set_positions', {
       path: unsupported, positionsJson: '{"Alice":{"x":10.5,"y":20.25}}',
     })).ok, true);
     assert.ok(readFileSync(unsupported, 'utf8').endsWith('futureDiagram\n    title Work\n'));
-    const sequenceDescription = await tool('merpeeps_describe', { path: sequenceFile });
+    const sequenceDescription = await tool('merpie_describe', { path: sequenceFile });
     assert.equal(sequenceDescription.participantCount, 2);
     assert.equal(sequenceDescription.messageCount, 1);
-    assert.equal((await tool('merpeeps_layout', { path: sequenceFile })).ok, false);
+    assert.equal((await tool('merpie_layout', { path: sequenceFile })).ok, false);
     const nativeLimited = join(dir, 'sequence-native-limited.mmd');
     const nativeLimitedSource = 'sequenceDiagram\nA->>B: First\ndestroy B\nA-xB: End\nB->>A: Later\n';
     writeFileSync(nativeLimited, nativeLimitedSource);
-    const policy = await tool('merpeeps_describe', { path: nativeLimited });
+    const policy = await tool('merpie_describe', { path: nativeLimited });
     assert.equal(policy.ok, false);
     assert.ok(policy.diagnostics.some(d => d.code === 'participant-lifetime' && d.kind === 'NativeUnsupported'));
     assert.equal(readFileSync(nativeLimited, 'utf8'), nativeLimitedSource);
-    assert.equal((await tool('merpeeps_describe', { path: supported })).nodeCount, 3);
-    assert.equal((await tool('merpeeps_layout', { path: supported })).ok, true);
+    assert.equal((await tool('merpie_describe', { path: supported })).nodeCount, 3);
+    assert.equal((await tool('merpie_layout', { path: supported })).ok, true);
     console.log('MCP: actual tools reject invented native models while metadata operations remain available');
   }
   console.log('CAPABILITY CONTRACT PASSED');

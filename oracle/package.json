@@ -1,12 +1,12 @@
 {
-  "name": "merpeeps-oracle",
+  "name": "merpie-oracle",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
   },
-  "description": "Outer-loop conformance oracle. Uses real mermaid.js as ground truth to prove Merpeeps degrades gracefully.",
+  "description": "Outer-loop conformance oracle. Uses real mermaid.js as ground truth to prove Merpie degrades gracefully.",
   "scripts": {
     "test": "node run-oracle.mjs",
     "test:negative": "node negative-test.mjs",
@@ -19,7 +19,7 @@
     "@zenuml/core": "3.47.9",
     "js-yaml": "^4.1.0",
     "mermaid": "12.0.0",
-    "merpeeps-mermaid-layout": "file:../packages/merpeeps-mermaid-layout"
+    "merpie-mermaid-layout": "file:../packages/merpie-mermaid-layout"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

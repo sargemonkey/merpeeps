@@ -1,7 +1,7 @@
 # Diagram support in the Merpie preview
 
 All 33 catalog families and 48 dialects have typed empty creation, native
-authoring entry points, save/reopen and native SVG surfaces in `Merpeeps.Core`.
+authoring entry points, save/reopen and native SVG surfaces in `Merpie.Core`.
 They ship in one package and one desktop download, not one plugin per family.
 This table describes the release scope, **not exhaustive Mermaid parity**.
 
@@ -46,11 +46,15 @@ must not be coerced into graph nodes to expose an operation that does not match
 their semantics. `CanLayout` reports generic graph layout capability, not whether
 a family can be shown or edited.
 
-Native editable Word `.docx` export initially covers Flowchart, State, Class and
-ER. It preserves graphical objects and editable labels, not Mermaid semantics
-or automatic source round trips. Other families are explicitly unavailable for
-Word export rather than silently rasterized. Native SVG coverage remains
-separate and continues to cover all catalog families.
+Native editable Word `.docx` and PowerPoint `.pptx` export cover all 33 catalog
+families and 48 dialects. They preserve graphical objects (shapes, curves,
+gradients, rotated labels, groups and graph connectors) and editable labels, not Mermaid semantics
+or automatic source round trips, and never silently rasterize to images. PowerPoint output is one
+16:9 slide per diagram, with grouped objects and a downscaling warning when needed.
+Straight and representable bent routes remain endpoint-linked. Other manual
+paths are preserved as editable freeforms with a detached-endpoint warning,
+rather than approximated or emitted as corrupt custom-geometry connectors.
+Native SVG coverage likewise covers all catalog families.
 
 Packed-package consumer tests exercise empty and populated fixtures for every
 dialect. This proves package wiring and representative round trips, not every

@@ -1,4 +1,4 @@
-# Merpeeps — format specification, v0.1 (draft)
+# Merpie — format specification, v0.1 (draft)
 
 A **type-agnostic** sidecar layer for layout, style and semantics that rides
 inside ordinary Mermaid files and degrades gracefully in stock renderers.
@@ -25,7 +25,7 @@ handled by mermaid's common preprocessor, not per-diagram grammars.
 ```yaml
 ---
 title: Payment flow              # untouched official key
-x-merpeeps:
+x-merpie:
   spec: 1
   layout:
     nodes:
@@ -119,15 +119,15 @@ flagged `stale` — so renaming a node in text never silently destroys its layou
 
 ## 3. Invariants (all machine-checkable)
 
-1. **Degradation** — stock Mermaid renders base and Merpeeps-extended source to the
+1. **Degradation** — stock Mermaid renders base and Merpie-extended source to the
    same visible text and the same node/edge counts.
-2. **No leak** — no Merpeeps token appears in rendered output.
+2. **No leak** — no Merpie token appears in rendered output.
 3. **Round-trip** — `serialise(parse(x))` preserves every byte outside the
-   `x-merpeeps` block.
+   `x-merpie` block.
 4. **Idempotence** — applying `serialise(parse(·))` twice equals once.
 5. **Merge safety** — injecting into a file that already has frontmatter must
    merge, never emit a second `---` block.
-6. **Unknown preservation** — unrecognised keys under `x-merpeeps` survive a
+6. **Unknown preservation** — unrecognised keys under `x-merpie` survive a
    round-trip verbatim (forward compatibility).
 7. **Type agnosticism** — 1–6 hold for every Mermaid diagram type that renders.
 
@@ -139,7 +139,7 @@ MUST still render, MUST preserve the block verbatim, and SHOULD warn.
 ## 5. Why `x-` prefix
 
 Reserves the namespace against future official mermaid frontmatter keys, mirroring
-the `x-` convention in OpenAPI/HTTP. If mermaid later blesses a layout key, Merpeeps
+the `x-` convention in OpenAPI/HTTP. If mermaid later blesses a layout key, Merpie
 migrates rather than collides.
 
 ## 6. Fallback carrier
@@ -148,7 +148,7 @@ Where frontmatter is stripped (some wikis, some markdown pipelines), the same
 document is emitted as a single comment line:
 
 ```
-%% merpeeps1 {"layout":{"nodes":{"A":{"x":120,"y":80}}}}
+%% merpie1 {"layout":{"nodes":{"A":{"x":120,"y":80}}}}
 ```
 
 Readers MUST accept either. Writers SHOULD prefer frontmatter.

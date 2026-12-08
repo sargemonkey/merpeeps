@@ -4,7 +4,7 @@
   <dict>
     <key>CFBundleName</key><string>Merpie</string>
     <key>CFBundleDisplayName</key><string>Merpie</string>
-    <key>CFBundleIdentifier</key><string>org.merpeeps.Merpie</string>
+    <key>CFBundleIdentifier</key><string>org.merpie.Merpie</string>
     <key>CFBundleExecutable</key><string>Merpie.App</string>
     <key>CFBundleIconFile</key><string>merpie.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>

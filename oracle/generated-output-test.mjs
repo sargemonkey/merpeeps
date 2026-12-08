@@ -10,12 +10,12 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
-const PORT = Number(process.env.MERPEEPS_GEN_PORT ?? 8897);
+const PORT = Number(process.env.MERPIE_GEN_PORT ?? 8897);
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript',
                '.js': 'text/javascript', '.json': 'application/json' };
 
 const cases = JSON.parse(await readFile(
-  process.env.MERPEEPS_GENERATED_CASES ?? join(ROOT, 'generated-cases.json'), 'utf8'));
+  process.env.MERPIE_GENERATED_CASES ?? join(ROOT, 'generated-cases.json'), 'utf8'));
 
 const server = await new Promise((resolve) => {
   const s = createServer(async (req, res) => {
@@ -34,7 +34,7 @@ const server = await new Promise((resolve) => {
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await page.goto(`http://127.0.0.1:${PORT}/blank.html`, { waitUntil: 'load' });

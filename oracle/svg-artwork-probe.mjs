@@ -2,7 +2,7 @@
 /**
  * Can a mermaid node display arbitrary SVG artwork, with nothing registered?
  *
- * This decides how much `merpeeps bake` can carry. Merpeeps draws icons; mermaid has
+ * This decides how much `merpie bake` can carry. Merpie draws icons; mermaid has
  * `icon`, `iconSquare`, `image` and `imageSquare` shapes. If any of them renders
  * artwork from the file alone — no host-side `registerIconPacks()` call — then
  * baked icons survive on GitHub. If they all need registration, icons can never
@@ -32,7 +32,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
 await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });

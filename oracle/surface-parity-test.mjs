@@ -1,7 +1,7 @@
 // Holds the CLI and the MCP server to the same capability set.
 //
 // The two surfaces drifted once already: the MCP server could lay a diagram
-// out and the CLI could not, so an agent driving `merpeeps` had no way to
+// out and the CLI could not, so an agent driving `merpie` had no way to
 // position anything while an agent driving MCP did. Nothing failed — each
 // surface's own tests passed, because each was complete on its own terms. A
 // gap between two components is invisible to tests that only look at one.
@@ -15,26 +15,27 @@ import { spawn, spawnSync } from 'node:child_process';
 const CLI = process.argv[2];
 const DLL = process.argv[3];
 if (!CLI || !DLL) {
-  console.error('usage: node surface-parity-test.mjs <merpeeps-exe> <Merpeeps.Mcp.dll>');
+  console.error('usage: node surface-parity-test.mjs <merpie-exe> <Merpie.Mcp.dll>');
   process.exit(2);
 }
 
-// The contract. `cli` is the verb as it appears in `merpeeps help`; `mcp` is
+// The contract. `cli` is the verb as it appears in `merpie help`; `mcp` is
 // the tool name as advertised over stdio.
 const CAPABILITIES = [
-  { what: 'read the metadata',    cli: 'read',           mcp: 'merpeeps_read_metadata' },
-  { what: 'inspect capabilities', cli: 'capabilities',   mcp: 'merpeeps_capabilities' },
-  { what: 'describe structure',   cli: 'describe',       mcp: 'merpeeps_describe' },
-  { what: 'check invariants',     cli: 'validate',       mcp: 'merpeeps_validate' },
-  { what: 'remove the metadata',  cli: 'strip',          mcp: 'merpeeps_strip' },
-  { what: 'apply edits',          cli: 'edit',           mcp: 'merpeeps_edit' },
-  { what: 'arrange the diagram',  cli: 'layout',         mcp: 'merpeeps_layout' },
-  { what: 'list layout engines',  cli: 'layout-engines', mcp: 'merpeeps_layout_engines' },
-  { what: 'store positions',      cli: 'adopt',          mcp: 'merpeeps_set_positions' },
-  { what: 'render to SVG',        cli: 'svg',            mcp: 'merpeeps_svg' },
-  { what: 'export editable Word', cli: 'docx',          mcp: 'merpeeps_docx' },
-  { what: 'bake styling in',      cli: 'bake',           mcp: 'merpeeps_bake' },
-  { what: 'open the editor',      cli: 'open',           mcp: 'merpeeps_open' },
+  { what: 'read the metadata',    cli: 'read',           mcp: 'merpie_read_metadata' },
+  { what: 'inspect capabilities', cli: 'capabilities',   mcp: 'merpie_capabilities' },
+  { what: 'describe structure',   cli: 'describe',       mcp: 'merpie_describe' },
+  { what: 'check invariants',     cli: 'validate',       mcp: 'merpie_validate' },
+  { what: 'remove the metadata',  cli: 'strip',          mcp: 'merpie_strip' },
+  { what: 'apply edits',          cli: 'edit',           mcp: 'merpie_edit' },
+  { what: 'arrange the diagram',  cli: 'layout',         mcp: 'merpie_layout' },
+  { what: 'list layout engines',  cli: 'layout-engines', mcp: 'merpie_layout_engines' },
+  { what: 'store positions',      cli: 'adopt',          mcp: 'merpie_set_positions' },
+  { what: 'render to SVG',        cli: 'svg',            mcp: 'merpie_svg' },
+  { what: 'export editable Word', cli: 'docx',          mcp: 'merpie_docx' },
+  { what: 'export editable slides', cli: 'pptx',         mcp: 'merpie_pptx' },
+  { what: 'bake styling in',      cli: 'bake',           mcp: 'merpie_bake' },
+  { what: 'open the editor',      cli: 'open',           mcp: 'merpie_open' },
 ];
 
 // Asymmetries we mean. Anything not listed here is a gap, not a decision.
@@ -55,7 +56,7 @@ const MCP_ONLY = {};
 // the dispatch at once.
 const help = spawnSync(CLI, ['help'], { encoding: 'utf8' });
 const cliVerbs = new Set(
-  [...help.stdout.matchAll(/^\s+merpeeps\s+([a-z][a-z-]*)/gm)].map(m => m[1]));
+  [...help.stdout.matchAll(/^\s+merpie\s+([a-z][a-z-]*)/gm)].map(m => m[1]));
 
 // Control: the parser must be capable of *not* matching. A regex that matched
 // everything would make every "is this verb present" check below vacuous.

@@ -8,7 +8,7 @@ const [shell, report] = process.argv.slice(2);
 if (!shell) throw new Error('usage: node validation-page-test.mjs <packaged-shell.html> [results.json]');
 const samples = JSON.parse(await readFile(new URL('./samples.json', import.meta.url), 'utf8'));
 const browser = await chromium.launch(
-  process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' });
+  process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' });
 try {
   const page = await browser.newPage();
   const network = [];
@@ -23,13 +23,13 @@ try {
     return route.abort();
   });
   await page.goto(pathToFileURL(resolve(shell)).href, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.merpeepsValidation?.ready);
-  assert.equal(await page.evaluate(() => window.merpeepsValidation.version), '12.0.0');
-  assert.equal(await page.evaluate(() => window.merpeepsValidation.available), true);
+  await page.waitForFunction(() => window.merpieValidation?.ready);
+  assert.equal(await page.evaluate(() => window.merpieValidation.version), '12.0.0');
+  assert.equal(await page.evaluate(() => window.merpieValidation.available), true);
 
   const take = async id => {
     const result = await (await page.waitForFunction(id => {
-      const response = window.merpeepsValidation.take(id);
+      const response = window.merpieValidation.take(id);
       return response.status === 'pending' ? false : response;
     }, id)).jsonValue();
     assert.equal(result.requestId, id);
@@ -38,7 +38,7 @@ try {
     return result;
   };
   const validate = async (id, source, expected) => {
-    await page.evaluate(([id, source]) => window.merpeepsValidation.validate(id, source), [id, source]);
+    await page.evaluate(([id, source]) => window.merpieValidation.validate(id, source), [id, source]);
     const result = await take(id);
     assert.equal(result.status, expected, `${id}: ${JSON.stringify(result)}`);
     if (expected === 'valid') {
@@ -53,7 +53,7 @@ try {
   for (const [name, source] of Object.entries(samples)) {
     await validate(`fixture-${name}`, source, 'valid');
   }
-  assert.equal(await page.evaluate(() => window.merpeepsValidation.zenUmlVersion), '3.47.9');
+  assert.equal(await page.evaluate(() => window.merpieValidation.zenUmlVersion), '3.47.9');
   for (const [name, source] of Object.entries({
     flowchart: 'flowchart TD\n a[Unclosed\n',
     sequence: 'sequenceDiagram\n Alice->>Bob:\n loop\n',
@@ -97,35 +97,35 @@ try {
   await validate('control-restored-zenuml-parser', 'zenuml\nAlice.call() {', 'invalid');
 
   await page.evaluate(() => {
-    window.merpeepsValidation.validate('cancelled', 'flowchart TD\nA-->B');
-    window.merpeepsValidation.cancel('cancelled');
-    window.merpeepsValidation.validate('queued-valid', 'sequenceDiagram\nA->>B: Message');
-    window.merpeepsValidation.validate('queued-invalid', 'pie\n"Broken": text');
+    window.merpieValidation.validate('cancelled', 'flowchart TD\nA-->B');
+    window.merpieValidation.cancel('cancelled');
+    window.merpieValidation.validate('queued-valid', 'sequenceDiagram\nA->>B: Message');
+    window.merpieValidation.validate('queued-invalid', 'pie\n"Broken": text');
   });
   assert.equal((await take('queued-valid')).status, 'valid');
   assert.equal((await take('queued-invalid')).status, 'invalid');
   assert.equal(await page.evaluate(() => {
-    try { window.merpeepsValidation.take('cancelled'); return false; }
+    try { window.merpieValidation.take('cancelled'); return false; }
     catch (error) { return error.message.includes('Unknown or consumed'); }
   }), true);
   assert.equal(await page.evaluate(() => {
-    try { window.merpeepsValidation.take('queued-valid'); return false; }
+    try { window.merpieValidation.take('queued-valid'); return false; }
     catch (error) { return error.message.includes('Unknown or consumed'); }
   }), true);
   assert.equal(await page.evaluate(() => {
-    window.merpeepsValidation.validate('duplicate', 'flowchart TD');
-    try { window.merpeepsValidation.validate('duplicate', 'stateDiagram-v2'); return false; }
+    window.merpieValidation.validate('duplicate', 'flowchart TD');
+    try { window.merpieValidation.validate('duplicate', 'stateDiagram-v2'); return false; }
     catch (error) { return error.message.includes('already in use'); }
-    finally { window.merpeepsValidation.cancel('duplicate'); }
+    finally { window.merpieValidation.cancel('duplicate'); }
   }), true);
   const capacity = await page.evaluate(() => {
     for (let i = 0; i < 32; i++)
-      window.merpeepsValidation.validate(`capacity-${i}`, 'flowchart TD');
+      window.merpieValidation.validate(`capacity-${i}`, 'flowchart TD');
     let rejected = false;
-    try { window.merpeepsValidation.validate('capacity-overflow', 'flowchart TD'); }
+    try { window.merpieValidation.validate('capacity-overflow', 'flowchart TD'); }
     catch (error) { rejected = error.message.includes('Consume or cancel'); }
     finally {
-      for (let i = 0; i < 32; i++) window.merpeepsValidation.cancel(`capacity-${i}`);
+      for (let i = 0; i < 32; i++) window.merpieValidation.cancel(`capacity-${i}`);
     }
     return rejected;
   });

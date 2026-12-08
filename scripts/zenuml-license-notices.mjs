@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const oracle = join(repo, 'oracle');
-const destination = join(repo, 'src', 'Merpeeps.Render', 'Assets', 'vendor', 'zenuml',
+const destination = join(repo, 'src', 'Merpie.Render', 'Assets', 'vendor', 'zenuml',
   'THIRD-PARTY-NOTICES.txt');
 
 function packageDirectory(name, from) {

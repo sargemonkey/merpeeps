@@ -20,7 +20,7 @@ body:
     attributes:
       label: The diagram file
       description: >
-        If it involves a specific file, paste it — including the `x-merpeeps`
+        If it involves a specific file, paste it — including the `x-merpie`
         frontmatter block. Trim it to the smallest version that still misbehaves
         if you can, but a large file that reproduces beats a small one that
         doesn't.
@@ -42,10 +42,10 @@ body:
     attributes:
       label: Where
       options:
-        - The editor (Merpeeps.App)
-        - The command line (merpeeps)
-        - The npm package (merpeeps-mermaid-layout)
-        - The NuGet package (Merpeeps.Core)
+        - The editor (Merpie.App)
+        - The command line (merpie)
+        - The npm package (merpie-mermaid-layout)
+        - The NuGet package (Merpie.Core)
         - The MCP server
         - Somewhere else / not sure
     validations:

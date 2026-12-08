@@ -20,8 +20,8 @@ Verified against Mermaid **11.16.1** (see the conformance suite):
 | Extended file renders identically to baseline | ✅ 30/30 renderable diagram types |
 | No metadata reaches the user-visible surface | ✅ zero leaks |
 
-Because `@{}` is flowchart-only, the carrier is **frontmatter** (`x-merpeeps`), with a
-`%% merpeeps1 {...}` fallback for pipelines that strip frontmatter.
+Because `@{}` is flowchart-only, the carrier is **frontmatter** (`x-merpie`), with a
+`%% merpie1 {...}` fallback for pipelines that strip frontmatter.
 
 ## Layout
 
@@ -35,10 +35,10 @@ gallery, About window and deployment icons. `ProductBrand` loads those resources
 The app icon's fixed pale backplate keeps the silhouette readable at small sizes
 on either system theme. No additional illustration or palette redesign is implied.
 
-The GUI assembly/executable is `Merpie.App`, while source paths/namespaces,
-CLI/MCP IDs, `x-merpeeps` metadata and shared package/library names are retained.
-`EditorLauncher` prefers the new name but supports previous executables and
-overrides. Release packaging is branded Merpie across Windows ZIP, Linux desktop
+The desktop project and executable are `Merpie.App`, sharing the `Merpie`
+namespace, `merpie` CLI/MCP commands, `x-merpie` metadata and `Merpie.*`
+library/package names. `EditorLauncher` locates sibling builds, portable
+packages, macOS `.app` bundles and explicit `MERPIE_APP` overrides. Release packaging is branded Merpie across Windows ZIP, Linux desktop
 entry/launcher and macOS `.app` bundle; it does not perform an installation.
 
 The native shell now follows the user-selected **Amplify Studio** UI model:
@@ -62,17 +62,17 @@ inline property edits, outline navigation, and theme changes without history.
 
 ```
 src/
-  Merpeeps.Core/        format engine — parse / serialise / inject. No UI deps, AOT-clean.
-  Merpeeps.Cli/         `merpeeps` — NativeAOT single binary
-  Merpeeps.Mcp/         stdio MCP server so coding agents can edit metadata surgically
-  Merpeeps.App/         Avalonia desktop app
-  Merpeeps.CanvasSpike/ canvas performance benchmark
+  Merpie.Core/        format engine — parse / serialise / inject. No UI deps, AOT-clean.
+  Merpie.Cli/         `merpie` — NativeAOT single binary
+  Merpie.Mcp/         stdio MCP server so coding agents can edit metadata surgically
+  Merpie.App/         Avalonia desktop app
+  Merpie.CanvasSpike/ canvas performance benchmark
 tests/
-  Merpeeps.Core.Tests/  inner loop — 896 render-free invariant tests
+  Merpie.Core.Tests/  inner loop — 896 render-free invariant tests
 oracle/            outer loop — real mermaid.js as ground truth
 ```
 
-`Merpeeps.Core` is the single implementation of the format. The app, CLI and MCP
+`Merpie.Core` is the single implementation of the format. The app, CLI and MCP
 server are thin shells over it, so there is nothing to drift.
 
 ### On ELK
@@ -118,9 +118,9 @@ The engine that produced a layout is recorded as `layout.engine`, so reopening
 a document keeps arranging newly added nodes the same way. `manual` means a
 person placed them, and nothing will move them.
 
-Agents get the same choice over MCP — `merpeeps_layout_engines` lists them,
-`merpeeps_layout` takes an `engine` argument. The CLI has both as
-`merpeeps layout-engines` and `merpeeps layout --engine`.
+Agents get the same choice over MCP — `merpie_layout_engines` lists them,
+`merpie_layout` takes an `engine` argument. The CLI has both as
+`merpie layout-engines` and `merpie layout --engine`.
 
 ### Two front ends, one engine
 
@@ -140,7 +140,7 @@ diagram.
 
 ### Where automation stops
 
-`merpeeps open` and `merpeeps_open` hand a file to the editor, and they exist
+`merpie open` and `merpie_open` hand a file to the editor, and they exist
 because of a limit worth being explicit about. Structure, colour and icons all
 follow from what a diagram means, so a program can choose them well. Position
 does not. A layout engine produces a defensible arrangement, but *which*
@@ -163,19 +163,19 @@ The editor no longer does this for you, for the reasons above. The scripted path
 remains, and has none of the problem, because nothing pops up:
 
 ```
-merpeeps preview diagram.mmd --out page.html      # render it in a browser
-# ...call window.merpeepsHarvest() on the page...
-merpeeps adopt diagram.mmd --positions harvest.json --write
+merpie preview diagram.mmd --out page.html      # render it in a browser
+# ...call window.merpieHarvest() on the page...
+merpie adopt diagram.mmd --positions harvest.json --write
 ```
 
 `--layout` picks what mermaid should use; the shell supports `dagre` and
-`merpeeps`. Install a mermaid layout plugin in your own page and you can harvest
-whatever it produces — `merpeeps adopt` only cares about the numbers.
+`merpie`. Install a mermaid layout plugin in your own page and you can harvest
+whatever it produces — `merpie adopt` only cares about the numbers.
 
 Two details that are easy to get wrong, and are pinned by tests because both
 failed first:
 
-- **Mermaid positions nodes by their centre; Merpeeps stores the top-left.** The
+- **Mermaid positions nodes by their centre; Merpie stores the top-left.** The
   conversion needs the node's own bounding box, and it is read in SVG user units
   from the `transform`, never from a bounding rect — a rect is viewport pixels
   and would change with the zoom level.
@@ -290,7 +290,7 @@ official Mermaid syntax samples: body byte-preservation, round-trip, idempotence
 single-frontmatter merge, unknown-key preservation, comment-carrier equivalence.
 
 ```bash
-dotnet test tests/Merpeeps.Core.Tests
+dotnet test tests/Merpie.Core.Tests
 ```
 
 **Outer loop — real mermaid.js in real Chrome.** Proves graceful degradation and
@@ -312,11 +312,11 @@ its handlers run headlessly with Skia, so a test can capture the frame and asser
 on what is actually on screen.
 
 ```bash
-dotnet test tests/Merpeeps.App.Tests
+dotnet test tests/Merpie.App.Tests
 ```
 
 This layer exists because of a specific failure mode. Two UI bugs shipped past a
-fully green suite — icons still drawn with Merpeeps styling switched off, and
+fully green suite — icons still drawn with Merpie styling switched off, and
 labels left unreadable in dark mode — and both were caught by a person looking at
 a screenshot. Asserting that the drawing code *intends* to skip the icon is a
 weaker claim than it sounds, because a bug can sit between the intent and the
@@ -334,7 +334,7 @@ the appearance without clicking through a menu first. Following the operating
 system is the right default for a person and the wrong one for a test runner.
 
 ```bash
-dotnet run --project src/Merpeeps.App -- --theme light docs/styled-sample.mmd
+dotnet run --project src/Merpie.App -- --theme light docs/styled-sample.mmd
 ```
 
 ### Two lessons already paid for
@@ -350,13 +350,13 @@ confidence:
   hashes every render, so the suite renders each baseline *twice* to detect
   engine entropy before blaming a change.
 
-The oracle also fails if fewer than `MERPEEPS_MIN_RENDERABLE` (default 30) diagram
+The oracle also fails if fewer than `MERPIE_MIN_RENDERABLE` (default 30) diagram
 types render, so the surface cannot silently shrink — a hidden zero-size
 viewport once cut it from 30 to 24 while still reporting green.
 
 ### Checking what the user actually sees
 
-`oracle/grab-screen.ps1` captures the whole desktop and crops to Merpeeps's window
+`oracle/grab-screen.ps1` captures the whole desktop and crops to Merpie's window
 plus a margin. That is deliberate: tooltips, dropdowns and menus are separate
 top-level windows, so a per-window screenshot misses them entirely, and an
 accessibility tree will happily report a control as present while it renders
@@ -391,7 +391,7 @@ remains interactive (~43 fps) at 25,000.
 
 ## What baking can and cannot carry
 
-`merpeeps bake` rewrites Merpeeps styling as native `style` statements, so the
+`merpie bake` rewrites Merpie styling as native `style` statements, so the
 colours show up anywhere mermaid runs. It is verified by rendering three ways —
 stripped, baked, and through the plugin — and asserting the baked fills match the
 plugin exactly while differing from the unstyled control. A diagram that ignored

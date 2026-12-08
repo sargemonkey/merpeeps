@@ -1,10 +1,10 @@
 // Render one diagram through every available layout engine, side by side.
 //
-// The question this answers: how does Merpeeps differ from the official
+// The question this answers: how does Merpie differ from the official
 // bundled dagre and ELK layout engines? They share a layout
 // interface, so it is easy to assume they are alternatives to each other.
 // They are not, and the difference is visible rather than theoretical:
-// dagre and ELK COMPUTE a layout from the graph's structure, while Merpeeps
+// dagre and ELK COMPUTE a layout from the graph's structure, while Merpie
 // REPLAYS a layout a human chose. Put them next to each other and the
 // distinction stops needing explanation.
 //
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const OUT = resolve(process.argv[2]
   ?? fileURLToPath(new URL('../docs/layout-engines.png', import.meta.url)));
-const PORT = Number(process.env.MERPEEPS_CMP_PORT ?? 8888);
+const PORT = Number(process.env.MERPIE_CMP_PORT ?? 8888);
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript',
                '.js': 'text/javascript', '.json': 'application/json' };
 
@@ -53,7 +53,7 @@ const server = await new Promise((r) => {
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({
   viewport: { width: 1720, height: 900 }, deviceScaleFactor: 2,
@@ -63,19 +63,19 @@ await page.goto(`http://127.0.0.1:${PORT}/plugin-page.html`, { waitUntil: 'load'
 
 const report = await page.evaluate(async () => {
   const mermaid = (await import('./node_modules/mermaid/dist/mermaid.esm.mjs')).default;
-  const { registerMerpeepsLayout, renderWithLayout } =
-    await import('./node_modules/merpeeps-mermaid-layout/src/mermaid-plugin.js');
-  const { strip } = await import('./node_modules/merpeeps-mermaid-layout/src/index.js');
+  const { registerMerpieLayout, renderWithLayout } =
+    await import('./node_modules/merpie-mermaid-layout/src/mermaid-plugin.js');
+  const { strip } = await import('./node_modules/merpie-mermaid-layout/src/index.js');
 
   mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true,
     layout: 'dagre', theme: 'default', look: 'classic' });
-  registerMerpeepsLayout(mermaid);
+  registerMerpieLayout(mermaid);
 
   // A deliberate arrangement: the two stores side by side under their service,
   // auth hanging below the gateway, the bus parked top-right. No automatic
   // algorithm produces this, because it encodes intent rather than structure.
   const withPositions = `---
-x-merpeeps:
+x-merpie:
   spec: 1
   layout:
     engine: manual
@@ -115,7 +115,7 @@ flowchart LR
     () => mermaid.render('e1', plain));
   await add('ELK (built in)', 'A different algorithm — also computed',
     () => mermaid.render('e2', withAlgo(plain, 'elk')));
-  await add('merpeeps', 'Replays the arrangement a human chose',
+  await add('merpie', 'Replays the arrangement a human chose',
     () => renderWithLayout(mermaid, 'e4', withPositions));
 
   document.body.style.cssText =
@@ -140,7 +140,7 @@ flowchart LR
     s.style.height = 'auto';
   }
 
-  // The numeric claim behind the picture: only merpeeps reproduces the stored
+  // The numeric claim behind the picture: only merpie reproduces the stored
   // coordinates. Everything else derives its own and ignores them.
   const centres = (svg) => {
     const host = document.createElement('div');

@@ -10,10 +10,10 @@ macOS: open Merpie.app. It contains the Merpie ICNS icon and application metadat
 Native platform dependencies are still required. The optional real-Mermaid pane requires
 WebView2 (Windows), WKWebView (macOS) or WebKitGTK (Linux).
 
-The optional mcp/ directory contains the existing Merpeeps.Mcp server.
-The merpeeps CLI/MCP names, MERPEEPS_APP override, x-merpeeps metadata and
-Merpeeps package/library IDs are unchanged. Existing .mmd files need no migration.
-Set MERPEEPS_APP to the app executable (or Merpie.app bundle) if a CLI installed
+The optional mcp/ directory contains the Merpie.Mcp server.
+The merpie CLI/MCP tools, MERPIE_APP override, x-merpie metadata and
+Merpie package/library IDs share the same format.
+Set MERPIE_APP to the app executable (or Merpie.app bundle) if a CLI installed
 elsewhere cannot locate this package.
 
 This is an unsigned portable build, not an installer. Packaging does not install

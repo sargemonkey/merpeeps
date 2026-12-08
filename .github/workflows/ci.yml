@@ -32,12 +32,12 @@ jobs:
 
       - name: Invariant suite
         run: >
-          dotnet test tests/Merpeeps.Core.Tests --no-build -c Release
+          dotnet test tests/Merpie.Core.Tests --no-build -c Release
           --logger "trx;LogFileName=inner-${{ matrix.os }}.trx"
 
       - name: Shared scene contract
         run: >
-          dotnet test tests/Merpeeps.Scene.Tests --no-build -c Release
+          dotnet test tests/Merpie.Scene.Tests --no-build -c Release
           --logger "trx;LogFileName=scenes-${{ matrix.os }}.trx"
 
       # Headless UI tests: the real window, real XAML and real handlers with no
@@ -48,7 +48,7 @@ jobs:
       # were found only by a person looking at a screenshot.
       - name: Headless UI suite
         run: >
-          dotnet test tests/Merpeeps.App.Tests --no-build -c Release
+          dotnet test tests/Merpie.App.Tests --no-build -c Release
           --logger "trx;LogFileName=ui-${{ matrix.os }}.trx"
 
       # Culture-sensitive number formatting is a real cross-platform failure:
@@ -60,19 +60,24 @@ jobs:
           LANG: de_DE.UTF-8
           LC_ALL: de_DE.UTF-8
         run: >
-          dotnet test tests/Merpeeps.Core.Tests --no-build -c Release
+          dotnet test tests/Merpie.Core.Tests --no-build -c Release
           --logger "trx;LogFileName=locale-${{ matrix.os }}.trx"
 
       - name: MCP server smoke test
-        run: node oracle/mcp-smoke.mjs src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
+        run: node oracle/mcp-smoke.mjs src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll
 
-      - name: Native editable Word exports through CLI and MCP
-        run: node oracle/native-word-test.mjs
+      - name: Native editable Office exports through CLI and MCP
+        shell: pwsh
+        run: |
+          node oracle/native-word-test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node oracle/native-word-test.mjs pptx
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # The differentiated claim is that an agent can build diagrams with
       # minimal diffs. This exercises that end to end over real MCP stdio.
       - name: Agent workflow over MCP
-        run: node oracle/mcp-agent-test.mjs src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
+        run: node oracle/mcp-agent-test.mjs src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll
 
       # The CLI and the MCP server are two front ends over one engine, and they
       # drifted once: layout was reachable from an agent and not from a script,
@@ -81,12 +86,12 @@ jobs:
       - name: CLI and MCP expose the same capabilities
         shell: bash
         run: |
-          cli=src/Merpeeps.Cli/bin/Release/net10.0/merpeeps
+          cli=src/Merpie.Cli/bin/Release/net10.0/merpie
           [ -f "$cli.exe" ] && cli="$cli.exe"
           node oracle/surface-parity-test.mjs "$cli" \
-            src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
+            src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll
           node oracle/capability-test.mjs "$cli" \
-            src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
+            src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -120,12 +125,12 @@ jobs:
       # platform-specific font reference would only show up here.
       - name: Publish the editor for ${{ matrix.rid }}
         run: >
-          dotnet publish src/Merpeeps.App -c Release -r ${{ matrix.rid }}
+          dotnet publish src/Merpie.App -c Release -r ${{ matrix.rid }}
           --self-contained true -o out/app
 
       - name: Publish the MCP server for ${{ matrix.rid }}
         run: >
-          dotnet publish src/Merpeeps.Mcp -c Release -r ${{ matrix.rid }}
+          dotnet publish src/Merpie.Mcp -c Release -r ${{ matrix.rid }}
           --self-contained true -o out/mcp
 
       - name: Package Merpie desktop branding for ${{ matrix.rid }}
@@ -161,22 +166,22 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: merpeeps-mermaid-layout unit tests
-        working-directory: packages/merpeeps-mermaid-layout
+      - name: merpie-mermaid-layout unit tests
+        working-directory: packages/merpie-mermaid-layout
         run: |
           npm install --no-audit --no-fund
           npm test
 
       # The package's own tests import from ../src, so a wrong `files` list or a
       # broken `exports` map would ship silently. This installs the real tarball.
-      - name: merpeeps-mermaid-layout works when installed
+      - name: merpie-mermaid-layout works when installed
         run: node oracle/package-consumer-test.mjs
 
       - name: NuGet package builds
         run: |
-          dotnet pack src/Merpeeps.Core -c Release -o artifacts
-          dotnet pack src/Merpeeps.Scene -c Release -o artifacts
-          dotnet pack src/Merpeeps.Render -c Release -o artifacts
+          dotnet pack src/Merpie.Core -c Release -o artifacts
+          dotnet pack src/Merpie.Scene -c Release -o artifacts
+          dotnet pack src/Merpie.Render -c Release -o artifacts
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -201,7 +206,7 @@ jobs:
       - run: npm ci
 
       - name: Install the linked companion's own dependencies
-        run: npm ci --prefix ../packages/merpeeps-mermaid-layout --no-audit --no-fund
+        run: npm ci --prefix ../packages/merpie-mermaid-layout --no-audit --no-fund
 
       # Ubuntu runners have no system Chrome, so use Playwright's bundled build.
       - run: npx playwright install --with-deps chromium
@@ -212,11 +217,11 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Build the CLI (it emits the preview page)
         working-directory: .
-        run: dotnet build src/Merpeeps.Cli -c Release
+        run: dotnet build src/Merpie.Cli -c Release
 
       - name: Offline source grammar validation with the bundled runtime
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: |
           dotnet run --file emit-validation-shell.cs -- "$RUNNER_TEMP/mermaid-validation.html"
           node validation-page-test.mjs "$RUNNER_TEMP/mermaid-validation.html"
@@ -227,13 +232,13 @@ jobs:
           dotnet run --file emit-sequence-cases.cs -- "$RUNNER_TEMP/sequence-authored.json"
           node sequence-authoring-test.mjs "$RUNNER_TEMP/mermaid-validation.html" "$RUNNER_TEMP/sequence-authored.json"
 
-      # The oracle imports the installed `merpeeps-mermaid-layout` package, not a copy of it,
+      # The oracle imports the installed `merpie-mermaid-layout` package, not a copy of it,
       # so this proves the artefact we publish is the one verified against real
       # mermaid.js rather than something that merely resembles it.
       - name: Conformance against stock mermaid
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
-          MERPEEPS_MIN_RENDERABLE: '32'
+          MERPIE_ORACLE_CHANNEL: bundled
+          MERPIE_MIN_RENDERABLE: '32'
         run: node run-oracle.mjs | tee oracle-report.json
 
       # A suite that cannot go red is worthless: prove it detects real breakage.
@@ -243,12 +248,12 @@ jobs:
       # change to the writer shows up as a reviewable diff before it is validated.
       - name: Validate editor-generated mermaid
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: node generated-output-test.mjs
 
       - name: Negative test (prove the harness can fail)
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: node negative-test.mjs
 
       # Storing an arrangement is worthless if nothing draws it. This asserts
@@ -256,7 +261,7 @@ jobs:
       # the render did not throw.
       - name: Layout plugin draws at stored positions
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: node layout-plugin-test.mjs
 
       # The editor's reference pane runs in an OS webview, which cannot exist on
@@ -267,12 +272,12 @@ jobs:
       # real browser, which is the gate that blocks releasing it.
       - name: Self-contained preview page renders offline
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: node preview-page-test.mjs
 
       - name: Inherited contrast and transparent SVG/PNG output
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: node theme-export-test.mjs
 
       # `bake` claims styling survives into plain mermaid with no plugin. That is
@@ -282,18 +287,18 @@ jobs:
       # statement would pass a parse check.
       - name: Baked output renders unaided
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: node bake-render-test.mjs
 
       # The argument for storing coordinates at all: capture what a real renderer
       # decided, freeze it, and reproduce it later. Harvests mermaid's own dagre
       # layout, shifts every node by a fixed offset, writes that in with
-      # `merpeeps adopt`, re-renders, and checks the nodes land on the shifted
+      # `merpie adopt`, re-renders, and checks the nodes land on the shifted
       # coordinates. The offset is the control — harvesting dagre and replaying
       # under dagre would pass whether the stored numbers were read or not.
       - name: A harvested layout replays from stored coordinates
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: node harvest-test.mjs
 
       # The canvas exists to predict the render, so its theme colours have to be
@@ -303,7 +308,7 @@ jobs:
       # disagreeing with the pane beside it.
       - name: The editor's theme palette matches the render
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: node theme-colour-probe.mjs
 
       - uses: actions/upload-artifact@v4
@@ -321,13 +326,13 @@ jobs:
         include:
           - os: windows-latest
             rid: win-x64
-            exe: merpeeps.exe
+            exe: merpie.exe
           - os: ubuntu-latest
             rid: linux-x64
-            exe: merpeeps
+            exe: merpie
           - os: macos-latest
             rid: osx-arm64
-            exe: merpeeps
+            exe: merpie
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -344,15 +349,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
 
       - name: Publish CLI as a single native binary
-        run: dotnet publish src/Merpeeps.Cli -c Release -r ${{ matrix.rid }} -o artifacts/native-cli/${{ matrix.rid }}
+        run: dotnet publish src/Merpie.Cli -c Release -r ${{ matrix.rid }} -o artifacts/native-cli/${{ matrix.rid }}
 
       # A binary that links but cannot parse is worse than one that fails to
       # build, so run the real conformance suite through it.
       #
       # The path is spelled out rather than searched for. `find ... -name
-      # merpeeps -path '*publish*' | head -n1` looks equivalent and is not: on
+      # merpie -path '*publish*' | head -n1` looks equivalent and is not: on
       # macOS the publish directory also contains
-      # `merpeeps.dSYM/Contents/Resources/DWARF/merpeeps`, a debug-symbol file
+      # `merpie.dSYM/Contents/Resources/DWARF/merpie`, a debug-symbol file
       # with the same name, under a path containing "publish", and a regular
       # file — so it matches every predicate. `find` does not promise an order,
       # so `head -n1` picked it, and running a symbol bundle exits 126 and
@@ -372,5 +377,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: merpeeps-cli-${{ matrix.rid }}
+          name: merpie-cli-${{ matrix.rid }}
           path: artifacts/native-cli/${{ matrix.rid }}/${{ matrix.exe }}

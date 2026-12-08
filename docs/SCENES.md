@@ -1,20 +1,20 @@
 # Shared visual scenes
 
-Merpeeps.Scene defines a visual surface independently of an editor or export
+Merpie.Scene defines a visual surface independently of an editor or export
 format. MerDeck uses one scene per slide while retaining deck order, notes and
 presentation workflow. Other consumers can use the same scene model without
 depending on MerDeck.
 
 ## Separate from Mermaid metadata
 
-Existing `.mmd` files and diagram `x-merpeeps.spec: 1` keep their meaning.
-The scene envelope is a new **`x-merpeeps-scenes`** frontmatter key with an
+Existing `.mmd` files and diagram `x-merpie.spec: 1` keep their meaning.
+The scene envelope is a new **`x-merpie-scenes`** frontmatter key with an
 independent schema version. It does not make a generic slide a Mermaid diagram.
 Markdown hosts extract this envelope and pass it to `SceneCodec`; the package
 does not parse slide separators or Markdown content.
 
 ```yaml
-x-merpeeps-scenes:
+x-merpie-scenes:
   spec: 1
   scenes:
     slide1:

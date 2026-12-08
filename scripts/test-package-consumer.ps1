@@ -10,7 +10,7 @@ $release = & (Join-Path $PSScriptRoot 'get-release-info.ps1')
 $packages = (Resolve-Path -LiteralPath $PackageDirectory).Path
 $work = [IO.Path]::GetFullPath($WorkDirectory)
 if (Test-Path -LiteralPath $work) { throw "Refusing to reuse package consumer state: $work" }
-foreach ($file in "Merpeeps.Core.$($release.core).nupkg", "Merpeeps.Render.$($release.render).nupkg", "Merpeeps.Scene.$($release.scene).nupkg") {
+foreach ($file in "Merpie.Core.$($release.core).nupkg", "Merpie.Render.$($release.render).nupkg", "Merpie.Scene.$($release.scene).nupkg") {
     if (!(Test-Path -LiteralPath (Join-Path $packages $file))) { throw "Release package missing: $file" }
 }
 New-Item -ItemType Directory -Path $work -Force | Out-Null

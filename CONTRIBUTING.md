@@ -3,9 +3,9 @@
 ## Building
 
 The GUI product is Merpie and builds as `Merpie.App`; its source project and
-namespace remain `Merpeeps.App`. CLI/MCP names, shared packages and file metadata
-stay compatible. Do not bulk-replace `Merpeeps` technical IDs when changing
-product copy. Locked mascot/icon files live in `src/Merpeeps.App/Assets/Brand`;
+namespace remain `Merpie.App`. CLI/MCP names, shared packages and file metadata
+stay compatible. Do not bulk-replace `Merpie` technical IDs when changing
+product copy. Locked mascot/icon files live in `src/Merpie.App/Assets/Brand`;
 the packaging scripts and desktop CI consume that same source, not a second icon.
 
 You need the **.NET 10 SDK**. Node 22 is needed only for the browser-based gates.
@@ -33,7 +33,7 @@ node run-oracle.mjs
 Worth reading before adding a test, because the convention here is unusual and
 the reasons are not obvious.
 
-**Real mermaid.js is the oracle.** Whether a Merpeeps file survives a stock
+**Real mermaid.js is the oracle.** Whether a Merpie file survives a stock
 renderer is not a question our own code can answer, so it is asked of the actual
 library in a real browser, across every diagram type it supports. When mermaid
 and our tests disagree, mermaid is right by definition.
@@ -69,9 +69,9 @@ which are separate top-level windows.
 
 | Layer | What it covers | Command |
 |---|---|---|
-| `Merpeeps.Core.Tests` | Format invariants, parsing, layout, edit commands, the surgical writer | `dotnet test tests/Merpeeps.Core.Tests` |
-| `Merpeeps.Scene.Tests` | Scene identity, geometry, styling, forward preservation and reversible commands | `dotnet test tests/Merpeeps.Scene.Tests` |
-| `Merpeeps.App.Tests` | The real window, real XAML, real handlers, headless — asserting on captured pixels | `dotnet test tests/Merpeeps.App.Tests` |
+| `Merpie.Core.Tests` | Format invariants, parsing, layout, edit commands, the surgical writer | `dotnet test tests/Merpie.Core.Tests` |
+| `Merpie.Scene.Tests` | Scene identity, geometry, styling, forward preservation and reversible commands | `dotnet test tests/Merpie.Scene.Tests` |
+| `Merpie.App.Tests` | The real window, real XAML, real handlers, headless — asserting on captured pixels | `dotnet test tests/Merpie.App.Tests` |
 | `oracle/run-oracle.mjs` | 30 diagram types × 9 invariants against real mermaid in Chrome | `node oracle/run-oracle.mjs` |
 | 13 further gates | Harvest replay, the npm plugin, MCP over real stdio, CLI/MCP parity, bake, previews, themes | see `oracle/` |
 
@@ -118,8 +118,8 @@ node theme-colour-probe.mjs    # every mermaid theme, colours read back
 Two need the built MCP server:
 
 ```bash
-node mcp-smoke.mjs      ../src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
-node mcp-agent-test.mjs ../src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
+node mcp-smoke.mjs      ../src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll
+node mcp-agent-test.mjs ../src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll
 ```
 
 The capability contract checks real CLI/MCP errors, destination preservation
@@ -127,8 +127,8 @@ and the distinction between metadata validation and native support:
 
 ```bash
 node capability-test.mjs \
-  ../src/Merpeeps.Cli/bin/Release/net10.0/merpeeps \
-  ../src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
+  ../src/Merpie.Cli/bin/Release/net10.0/merpie \
+  ../src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll
 ```
 
 On Windows, append `.exe` to the CLI path. Omit the MCP argument to exercise
@@ -138,8 +138,8 @@ One needs both front ends, because comparing them is the point:
 
 ```bash
 node surface-parity-test.mjs \
-  ../src/Merpeeps.Cli/bin/Release/net10.0/merpeeps \
-  ../src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll
+  ../src/Merpie.Cli/bin/Release/net10.0/merpie \
+  ../src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll
 ```
 
 It fails if either surface grows a capability the other lacks, or if the CLI

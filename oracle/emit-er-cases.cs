@@ -1,10 +1,10 @@
-#:project ../src/Merpeeps.Core/Merpeeps.Core.csproj
+#:project ../src/Merpie.Core/Merpie.Core.csproj
 
 using System.Text.Json.Nodes;
-using Merpeeps.Core;
-using Merpeeps.Core.Editing;
-using Merpeeps.Core.Export;
-using Merpeeps.Core.Model;
+using Merpie.Core;
+using Merpie.Core.Editing;
+using Merpie.Core.Export;
+using Merpie.Core.Model;
 
 var draft = MermaidDiagramCatalog.CreateEmpty("er");
 var history = new EditHistory(draft.Model);
@@ -31,8 +31,8 @@ history.Apply(new AddEntityRelationshipCommand(new()
     From = "CUSTOMER", To = "CUSTOMER", Label = "refers",
     EntityRelationship = new(EntityCardinality.ZeroOrOne, EntityCardinality.ZeroOrMore, false),
 }));
-var source = MerpeepsDocument.Save(draft.Source, draft.Model);
-var reopened = MerpeepsDocument.Load(source);
+var source = MerpieDocument.Save(draft.Source, draft.Model);
+var reopened = MerpieDocument.Load(source);
 JsonNode result = new JsonObject { ["name"] = "er-authored", ["source"] = source, ["generated"] = source, ["nativeSvg"] = SvgExporter.ToSvg(reopened), ["ok"] = true };
 var array = new JsonArray();
 array.Add(result);

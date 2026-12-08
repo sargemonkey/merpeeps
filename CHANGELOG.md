@@ -6,15 +6,41 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-- Native editable Word `.docx` export for Flowchart, State, Class and ER through
+- Unified all project, library, CLI, MCP, stencil-pack and metadata identifiers
+  under **Merpie** (`Merpie.Core`, `Merpie.Render`, `Merpie.Scene`,
+  `merpie-mermaid-layout`, `merpie` CLI, `merpie_*` MCP tools, `x-merpie` /
+  `x-merpie-scenes` metadata, `MERPIE_APP`, and embedded Windows `.exe` icons).
+- Added `.github/workflows/publish-packages.yml` to publish verified NuGet and
+  npm packages on GitHub Release publication or manual dispatch using OIDC
+  Trusted Publishing with secret fallback and automatic prerelease dist-tags.
+- Completed UI & architecture Roadmap 1–4 improvements: deduplicated Diagram
+  menu items, added a split multi-format toolbar export control, added gallery
+  search and category filter chips, deepened `IDiagramAdapter`, enabled
+  declarative `merpie edit` across all 33 families, and projected scenes
+  directly through `OfficeDrawing`.
+- Expanded native editable Word `.docx` and PowerPoint `.pptx` exports across all
+  33 catalog diagram families and 48 dialects in Core, desktop, CLI and MCP,
+  including cubic Bezier curves, linear gradients, clipped chart series, rotated
+  labels, multiline Sequence labels and Gantt schedules.
+- Fixed PowerPoint rejecting schema-valid custom-geometry connectors. Saved
+  routes use adjusted native connector presets where representable; other
+  routes remain exact editable freeforms with explicit detached-endpoint
+  warnings. Diagonal approaches are not silently squared.
+- Native editable PowerPoint `.pptx` export
+  through the desktop, CLI and MCP. One 16:9 slide with native shapes, editable
+  text, nested groups and endpoint-linked connectors; no picture substitution.
+  Simple contained node labels share their filled shapes. Unknown directives and
+  unsupported graphics are explicitly unavailable.
+- Native editable Word `.docx` export through
   the desktop, CLI and MCP: Word shapes, text, nested groups and endpoint-linked
   connectors, without SVG/PNG substitution. Unsupported cases are explicit.
-- Microsoft Office schema validation and four-family host regression checks;
+- Microsoft Office schema validation and all-family host regression checks;
   modern document compatibility settings preserve editable drawings on save.
   Word-client layout/routing and source round trips are not universal parity.
-- Known Word limitation: dark-page display can remap separate transparent
-  textbox ink independently of fixed pastel fills. A native filled-shape text
-  association repair needs further light/dark/save/reopen coverage.
+- Structural Word surface-contrast binding: contained node labels are placed
+  directly inside their filled native Word shapes with calculated insets, and
+  standalone labels receive their composited backing surface fill with `auto`
+  neutral ink while preserving explicit chromatic text colors.
 
 ## [0.1.0-preview.2] - 2026-10-10
 
@@ -54,7 +80,7 @@ Earlier local family builds remain frozen and are not overwritten.
 ### Preview highlights
 
 - Merpie identity, locked sea-magpie mascot and native/platform icons. Technical
-  CLI/MCP/library IDs and `x-merpeeps` remain compatible.
+  CLI/MCP/library IDs and `x-merpie` remain compatible.
 - Typed creation/authoring for all 33 catalog families and 48 dialects. Entry-point
   coverage is not complete upstream feature parity; see `docs/DIAGRAM-SUPPORT.md`.
 - Compact pictorial tools, inline properties, full-range color dialogs and
@@ -159,27 +185,27 @@ not fully accepted by automated suites.
   retained explicitly; metadata conformance covers all 32 bundled families.
   ZenUML reference rendering remains separate from its validation integration.
   The removed native ELK layout controls are not restored.
-- **Shared visual scenes** (`Merpeeps.Scene`) — renderer-independent text and
+- **Shared visual scenes** (`Merpie.Scene`) — renderer-independent text and
   diagram objects with scene-scoped IDs, content references, geometry and
-  styling. The separate `x-merpeeps-scenes` envelope preserves unknown metadata
-  and keeps unsupported versions/types read-only. Existing diagram `x-merpeeps`
+  styling. The separate `x-merpie-scenes` envelope preserves unknown metadata
+  and keeps unsupported versions/types read-only. Existing diagram `x-merpie`
   semantics are unchanged.
-- **The `x-merpeeps` format** — node positions, styling, icons and layout
+- **The `x-merpie` format** — node positions, styling, icons and layout
   constraints stored inside ordinary Mermaid files, under a frontmatter key stock
   renderers discard before parsing. Verified against real mermaid.js across 30
   diagram types.
-- **A visual editor** (`Merpeeps.App`) — drag nodes, draw links, rename in place,
+- **A visual editor** (`Merpie.App`) — drag nodes, draw links, rename in place,
   colour from a palette or a full picker, apply icons, and six in-process layout
   engines: layered, tree, force, circular, radial and grid.
-- **A mermaid layout plugin** (`merpeeps-mermaid-layout/mermaid`) — registers
+- **A mermaid layout plugin** (`merpie-mermaid-layout/mermaid`) — registers
   through mermaid's official layout interface so any mermaid-based viewer draws a
   saved arrangement instead of recomputing one.
-- **A command-line tool** (`merpeeps`) — read, capabilities, describe, validate, strip, edit,
+- **A command-line tool** (`merpie`) — read, capabilities, describe, validate, strip, edit,
   layout, layout-engines, adopt, bake, svg, preview, open and conformance,
   publishable as a single NativeAOT binary.
 - **An MCP server** — twelve tools giving coding agents the same operations
   without a screen.
-- **`merpeeps open` / `merpeeps_open`** — hands a file to the visual editor.
+- **`merpie open` / `merpie_open`** — hands a file to the visual editor.
   Structure, colour and icons follow from what a diagram means, so automation can
   choose them; node positions are a judgement, so the end of an automated
   workflow is a window rather than a guess.
@@ -187,7 +213,7 @@ not fully accepted by automated suites.
   view. Panning already worked on right-drag, middle-drag, `Ctrl`-drag and
   space-drag, and was still reported as missing: a capability with no visible
   control is one people conclude you do not have. The gestures are unchanged.
-- **`merpeeps bake`** — rewrites Merpeeps styling as native `style` statements so
+- **`merpie bake`** — rewrites Merpie styling as native `style` statements so
   colours survive on GitHub with no plugin, and reports what it could not carry
   rather than dropping it silently. Available from the editor's File menu and
   from the command line.
@@ -219,8 +245,8 @@ not fully accepted by automated suites.
 
 ### Notes on scope
 
-- **Native support is explicit.** `GetCapabilities`, `merpeeps capabilities`
-  and `merpeeps_capabilities` report family-level editing/layout/SVG support.
+- **Native support is explicit.** `GetCapabilities`, `merpie capabilities`
+  and `merpie_capabilities` report family-level editing/layout/SVG support.
   Unsupported source is no longer guessed to be a flowchart. The desktop editor
   preserves it in a source-only view; metadata operations remain available.
   Metadata validation is not Mermaid syntax validation. Bake reports a missing
@@ -238,8 +264,8 @@ not fully accepted by automated suites.
   JavaScript are not offered from the editor's dropdown: running one means
   rendering in a browser and reading the coordinates back, and doing that behind
   a dropdown opens a browser pane in the middle of an edit. The scripted path is
-  available for anyone who wants it — `merpeeps preview` writes a page exposing
-  `window.merpeepsHarvest`, and `merpeeps adopt --positions` writes the result
+  available for anyone who wants it — `merpie preview` writes a page exposing
+  `window.merpieHarvest`, and `merpie adopt --positions` writes the result
   into a file.
 
 - **Not built yet:** complete all-family structural authoring and native adapters

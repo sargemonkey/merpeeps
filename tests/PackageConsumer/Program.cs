@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Xml.Linq;
-using Merpeeps.Core;
-using Merpeeps.Core.Export;
-using Merpeeps.Core.Model;
-using Merpeeps.Render;
-using Merpeeps.Scene;
+using Merpie.Core;
+using Merpie.Core.Export;
+using Merpie.Core.Model;
+using Merpie.Render;
+using Merpie.Scene;
 
 var reports = new List<object>();
 var families = MermaidDiagramCatalog.Families;
@@ -15,11 +15,11 @@ foreach (var dialect in family.Dialects)
 {
     var draft = MermaidDiagramCatalog.CreateEmpty(family.Id, dialect.Id);
     if (!draft.Capabilities.CanEdit || !draft.Capabilities.CanRenderNatively) throw new Exception("Missing typed family capability.");
-    var empty = MerpeepsDocument.Load(MerpeepsDocument.Save(draft.Source, draft.Model));
+    var empty = MerpieDocument.Load(MerpieDocument.Save(draft.Source, draft.Model));
     var source = Fixtures.Source(family.Id, dialect.Directive);
-    var model = MerpeepsDocument.Load(source);
-    var saved = MerpeepsDocument.Save(source, model);
-    var reopened = MerpeepsDocument.Load(saved);
+    var model = MerpieDocument.Load(source);
+    var saved = MerpieDocument.Save(source, model);
+    var reopened = MerpieDocument.Load(saved);
     if (empty.Kind != dialect.Directive || reopened.Kind != dialect.Directive) throw new Exception("Dialect drifted.");
     var svg = XDocument.Parse(SvgExporter.ToSvg(reopened, evaluationContext: context));
     if (svg.Root?.Name.LocalName != "svg" || !svg.Descendants().Any(e => e.Name.LocalName == "text" && !string.IsNullOrWhiteSpace(e.Value)))
@@ -30,8 +30,28 @@ foreach (var dialect in family.Dialects)
         !svg.Descendants().Where(e => e.Name.LocalName == "text").Select(e => e.Value)
             .SequenceEqual(transparent.Descendants().Where(e => e.Name.LocalName == "text").Select(e => e.Value)))
         throw new Exception($"Transparent output changed diagram content: {dialect.Id}");
-    var second = MerpeepsDocument.Save(saved, reopened);
-    if (MerpeepsDoc.BodyOf(second) != MerpeepsDoc.BodyOf(saved)) throw new Exception($"Source body drift: {dialect.Id}");
+    if (!WordExporter.Supports(reopened) || !PowerPointExporter.Supports(reopened))
+        throw new Exception($"Native Office export support is missing: {dialect.Id}");
+    var word = WordExporter.Export(reopened, evaluationContext: context);
+    using (var wordArchive = new System.IO.Compression.ZipArchive(new MemoryStream(word.Document)))
+    {
+        var wordPart = wordArchive.GetEntry("word/document.xml") ?? throw new Exception("Packaged Word document is missing.");
+        using var wordStream = wordPart.Open();
+        if (!XDocument.Load(wordStream).Descendants().Any(e => e.Name.LocalName == "t" && !string.IsNullOrWhiteSpace(e.Value)) ||
+            wordArchive.Entries.Any(e => e.FullName.StartsWith("word/media/", StringComparison.Ordinal)))
+            throw new Exception($"Native editable Word output is missing: {dialect.Id}");
+    }
+    var presentation = PowerPointExporter.Export(reopened, evaluationContext: context);
+    using (var archive = new System.IO.Compression.ZipArchive(new MemoryStream(presentation.Document)))
+    {
+        var slide = archive.GetEntry("ppt/slides/slide1.xml") ?? throw new Exception("Packaged PowerPoint slide is missing.");
+        using var slideStream = slide.Open();
+        if (!XDocument.Load(slideStream).Descendants().Any(e => e.Name.LocalName == "t" && !string.IsNullOrWhiteSpace(e.Value)) ||
+            archive.Entries.Any(e => e.FullName.StartsWith("ppt/media/", StringComparison.Ordinal)))
+            throw new Exception($"Native editable PowerPoint output is missing: {dialect.Id}");
+    }
+    var second = MerpieDocument.Save(saved, reopened);
+    if (MerpieDoc.BodyOf(second) != MerpieDoc.BodyOf(saved)) throw new Exception($"Source body drift: {dialect.Id}");
     reports.Add(new { family = family.Id, dialect = dialect.Id, draft = true, populated = true,
         nativeSvg = true, transparentSvg = true, canGraphLayout = draft.Capabilities.CanLayout });
 }

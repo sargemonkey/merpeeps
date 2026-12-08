@@ -4,7 +4,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $repo 'oracle\node_modules\@zenuml\core'
-$destination = Join-Path $repo 'src\Merpeeps.Render\Assets\vendor\zenuml'
+$destination = Join-Path $repo 'src\Merpie.Render\Assets\vendor\zenuml'
 $package = Get-Content -LiteralPath (Join-Path $source 'package.json') -Raw | ConvertFrom-Json
 if ($package.version -ne '3.47.9') {
     throw "Expected the pinned @zenuml/core 3.47.9 package, found $($package.version)."

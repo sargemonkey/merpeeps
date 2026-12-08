@@ -27,7 +27,7 @@ filename/manifest and executable informational version.
 ## Manual package validation
 
 Run `scripts/test-release-source.ps1`, `scripts/test-package-consumer.ps1` with
-a fresh scratch directory, `npm test --prefix packages/merpeeps-mermaid-layout`,
+a fresh scratch directory, `npm test --prefix packages/merpie-mermaid-layout`,
 `node oracle/package-consumer-test.mjs` and `node oracle/theme-export-test.mjs`.
 The last check needs the oracle's existing Playwright/browser dependencies and
 the built CLI. It checks actual browser contrast, uniformly translated imported
@@ -50,6 +50,14 @@ Developer ID signing/notarization is required for normal macOS distribution.
 Windows code signing, installers, updates, WinGet/Homebrew/store channels are
 subsequent deployment steps, not claims made by this preview.
 
-Registry publication requires a separate explicit approval and credentials.
-Keep the npm companion's limited contract clear: all-family typed editing stays
-in C# today. A browser/editor SDK with equivalent authoring is a separate port.
+Registry publication runs via `.github/workflows/publish-packages.yml`
+(**Publish Merpie packages**), triggered when a reviewed GitHub Release is
+published (`release: [published]`) or manually via `workflow_dispatch` (with
+`dry_run` and `targets` options). It re-verifies source and packed-consumer
+suites, then publishes `Merpie.Core`, `Merpie.Render` and `Merpie.Scene` to
+NuGet.org (`NuGet/login@v1` OIDC Trusted Publishing via `vars.NUGET_USER`, or
+`secrets.NUGET_API_KEY` fallback) and `merpie-mermaid-layout` to npmjs.org
+(passwordless OIDC Trusted Publishing with `--provenance`, or `secrets.NPM_TOKEN`
+fallback; prereleases automatically use `--tag next`). Keep the npm companion's
+limited contract clear: all-family typed editing stays in C# today. A
+browser/editor SDK with equivalent authoring is a separate port.

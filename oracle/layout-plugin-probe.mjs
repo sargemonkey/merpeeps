@@ -1,7 +1,7 @@
 // Probe: what does a registered mermaid layout plugin actually receive?
 //
 // The plugin contract gives the algorithm a LayoutData, not the source text.
-// Whether Merpeeps metadata reaches it — via config, an index signature, or not at
+// Whether Merpie metadata reaches it — via config, an index signature, or not at
 // all — determines how the viewer integration has to be built. Reading the type
 // definitions cannot answer this; only running it can.
 
@@ -11,7 +11,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
-const PORT = Number(process.env.MERPEEPS_PROBE_PORT ?? 8893);
+const PORT = Number(process.env.MERPIE_PROBE_PORT ?? 8893);
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript',
                '.js': 'text/javascript', '.json': 'application/json' };
 
@@ -32,7 +32,7 @@ const server = await new Promise((resolve) => {
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 page.on('pageerror', (e) => console.error('PAGE ERROR:', e.message));
@@ -43,13 +43,13 @@ const result = await page.evaluate(async () => {
 
   const seen = {};
   mermaid.registerLayoutLoaders([{
-    name: 'merpeepsprobe',
+    name: 'merpieprobe',
     loader: async () => ({
       async render(layoutData, svg, helpers, options) {
         seen.topLevelKeys = Object.keys(layoutData);
         seen.configKeys = Object.keys(layoutData.config ?? {});
-        seen.configHasMerpeeps = 'x-merpeeps' in (layoutData.config ?? {});
-        seen.layoutDataHasMerpeeps = 'x-merpeeps' in layoutData;
+        seen.configHasMerpie = 'x-merpie' in (layoutData.config ?? {});
+        seen.layoutDataHasMerpie = 'x-merpie' in layoutData;
         seen.configLayout = layoutData.config?.layout;
         seen.diagramId = layoutData.diagramId;
         seen.nodeIds = (layoutData.nodes ?? []).map((n) => n.id);
@@ -68,8 +68,8 @@ const result = await page.evaluate(async () => {
   const text = `---
 title: Probe
 config:
-  layout: merpeepsprobe
-x-merpeeps:
+  layout: merpieprobe
+x-merpie:
   spec: 1
   layout:
     nodes:

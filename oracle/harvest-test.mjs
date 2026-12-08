@@ -9,13 +9,13 @@
  *
  * Two halves, and both need a real browser:
  *
- *   1. Is the harvest accurate? `window.merpeepsHarvest` claims to return the
+ *   1. Is the harvest accurate? `window.merpieHarvest` claims to return the
  *      top-left of each node in SVG user units. Mermaid draws from the centre,
  *      so this involves a conversion that is easy to get wrong and impossible to
  *      check from C#. We verify it against the geometry independently.
  *
  *   2. Does the replay reproduce it? Harvest what dagre decided, shift every
- *      node by a fixed offset, write that in with `merpeeps adopt`, and re-render.
+ *      node by a fixed offset, write that in with `merpie adopt`, and re-render.
  *      The nodes must land on the shifted coordinates.
  *
  * The offset is what makes (2) mean anything. Harvesting dagre and replaying it
@@ -39,8 +39,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const repo = resolve(import.meta.dirname, '..');
-const cli = process.env.MERPEEPS_TEST_CLI
-  ?? join(repo, 'src', 'Merpeeps.Cli', 'bin', 'Release', 'net10.0', 'merpeeps.dll');
+const cli = process.env.MERPIE_TEST_CLI
+  ?? join(repo, 'src', 'Merpie.Cli', 'bin', 'Release', 'net10.0', 'merpie.dll');
 // Reads the gate's own fixture, not docs/styled-sample.mmd. That file is what
 // the editor opens by default, so anyone trying the app out edits it — which
 // silently changed the diagram under three gates and failed them on code that
@@ -52,7 +52,7 @@ if (!existsSync(cli)) {
   process.exit(1);
 }
 
-const work = mkdtempSync(join(tmpdir(), 'merpeeps-harvest-'));
+const work = mkdtempSync(join(tmpdir(), 'merpie-harvest-'));
 const fail = [];
 const note = (ok, msg, detail) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}${!ok && detail !== undefined ? ` — ${JSON.stringify(detail)}` : ''}`);
@@ -108,7 +108,7 @@ function emit(name, { plain, layout, file } = {}) {
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 
 /** Load a page, wait for the render, and pull both the harvest and the raw geometry. */
@@ -118,7 +118,7 @@ async function inspect(url) {
   page.on('pageerror', (e) => errors.push(e.message));
 
   await page.goto(url, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.merpeepsRendered === true, { timeout: 60_000 })
+  await page.waitForFunction(() => window.merpieRendered === true, { timeout: 60_000 })
     .catch(() => {});
 
   const data = await page.evaluate(async () => {
@@ -128,7 +128,7 @@ async function inspect(url) {
     // Read the geometry ourselves rather than trusting the harvest, so the two
     // can be compared. Same source (the transform) but the centre/top-left
     // conversion — the part under test — is computed independently here.
-    const RENDER_ID = 'merpeeps-preview';
+    const RENDER_ID = 'merpie-preview';
     const raw = {};
     for (const g of svg.querySelectorAll('g.node')) {
       const m = /translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)/.exec(g.getAttribute('transform') ?? '');
@@ -143,12 +143,12 @@ async function inspect(url) {
     }
 
     const text = document.getElementById('src')?.textContent
-      ?? window.merpeepsSource
+      ?? window.merpieSource
       ?? null;
 
     let harvest = null, harvestError = null;
     try {
-      harvest = JSON.parse(await window.merpeepsHarvest(text ?? undefined));
+      harvest = JSON.parse(await window.merpieHarvest(text ?? undefined));
     } catch (e) {
       harvestError = String(e?.message ?? e);
     }
@@ -199,7 +199,7 @@ if (stock.harvest) {
 }
 
 if (stock.harvest && stock.raw) {
-  // The conversion under test: mermaid positions by centre, Merpeeps stores the
+  // The conversion under test: mermaid positions by centre, Merpie stores the
   // top-left. A sign error here would be invisible in C# and wrong on screen.
   const wrong = Object.entries(stock.harvest).filter(([id, h]) => {
     const r = stock.raw[id];
@@ -242,8 +242,8 @@ if (stock.harvest && Object.keys(stock.harvest).length > 0) {
   run('adopt', sample, '--positions', posFile, '--out', adopted);
 
   const written = readFileSync(adopted, 'utf8');
-  note(/x-merpeeps/.test(written) && /layout/.test(written),
-    '`merpeeps adopt` wrote a layout block into the file');
+  note(/x-merpie/.test(written) && /layout/.test(written),
+    '`merpie adopt` wrote a layout block into the file');
   note(written.includes(readFileSync(sample, 'utf8').replace(/^---[\s\S]*?---\n/, '').trim().split('\n')[0]),
     'the diagram body survived adoption unchanged');
 
@@ -268,7 +268,7 @@ if (stock.harvest && Object.keys(stock.harvest).length > 0) {
 }
 
 if (adopted) {
-  // The replay page: the Merpeeps plugin reading stored coordinates.
+  // The replay page: the Merpie plugin reading stored coordinates.
   const replayUrl = emit('replay.html', { file: adopted });
   const replay = await inspect(replayUrl);
 
@@ -283,7 +283,7 @@ if (adopted) {
     return JSON.stringify(names) === JSON.stringify(['./index.js', './rendered-geometry.js', '__plugin', 'js-yaml']);
   };
   note(onlyReplayModules(replayHtml),
-    'the replay page embeds only the expected Merpeeps modules, no extra layout plugin');
+    'the replay page embeds only the expected Merpie modules, no extra layout plugin');
   note(!onlyReplayModules(replayHtml + "\nSOURCES.set('extra-layout', 'test');"),
     'control: a separately embedded layout module is detected');
 

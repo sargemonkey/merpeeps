@@ -10,7 +10,7 @@ pictorial creation tools, inline properties, full-range colors, graph node/group
 multi-select/alignment, reversible group gestures and explicit imported geometry.
 See `docs/DIAGRAM-SUPPORT.md` for capability boundaries, not universal parity.
 
-`x-merpeeps` saved data, the `merpeeps` CLI/MCP IDs and shared package names remain
+`x-merpie` saved data, the `merpie` CLI/MCP IDs and shared package names remain
 compatible. MerDeck is a separate product and is not released by this workflow.
 
 ## Changes in preview.2
@@ -34,10 +34,10 @@ QA, not a new product PNG exporter. Human acceptance and signing remain gates.
 
 - Desktop packages include approved Merpie ICO/PNG/ICNS artwork and a hashed
   manifest. Archive `.sha256` files and `SHA256SUMS` identify the attached bytes.
-- NuGet: `Merpeeps.Core 0.2.0-preview.2`, `Merpeeps.Render 0.2.0-preview.2`,
-  `Merpeeps.Scene 0.1.0-preview.2`, validated as actual packed consumers.
+- NuGet: `Merpie.Core 0.2.0-preview.2`, `Merpie.Render 0.2.0-preview.2`,
+  `Merpie.Scene 0.1.0-preview.2`, validated as actual packed consumers.
   Scene is a version-only increment; its API is unchanged.
-- npm tarball: `merpeeps-mermaid-layout 0.2.0-preview.2`. This is a
+- npm tarball: `merpie-mermaid-layout 0.2.0-preview.2`. This is a
   metadata/layout/render-replay companion, **not a JS port of the C# typed
   authoring engine**. No registry uploads occur automatically.
 

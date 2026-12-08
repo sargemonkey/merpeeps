@@ -1,10 +1,10 @@
-#:project ../src/Merpeeps.Core/Merpeeps.Core.csproj
+#:project ../src/Merpie.Core/Merpie.Core.csproj
 
 using System.Text.Json.Nodes;
-using Merpeeps.Core;
-using Merpeeps.Core.Editing;
-using Merpeeps.Core.Export;
-using Merpeeps.Core.Model;
+using Merpie.Core;
+using Merpie.Core.Editing;
+using Merpie.Core.Export;
+using Merpie.Core.Model;
 
 var draft = MermaidDiagramCatalog.CreateEmpty("sequence");
 var history = new EditHistory(draft.Model);
@@ -21,8 +21,8 @@ history.Apply(branch);
 history.Apply(SequenceEditing.Insert(new SequenceNote("denied", SequenceNotePlacement.Over, "Client", "API", "No access\nTry again"), branch.ResultId));
 history.Apply(SequenceEditing.Insert(new SequenceMessage("response", "API", "Client", "Response", "dotted-arrow", DeactivateSource: true)));
 history.Apply(SequenceEditing.Insert(new SequenceMessage("self", "Client", "Client", "Finished", CentralSource: true, CentralTarget: true)));
-var source = MerpeepsDocument.Save(draft.Source, draft.Model);
-var model = MerpeepsDocument.Load(source);
+var source = MerpieDocument.Save(draft.Source, draft.Model);
+var model = MerpieDocument.Load(source);
 var output = new JsonArray();
 JsonNode record = new JsonObject { ["source"] = source, ["nativeSvg"] = SvgExporter.ToSvg(model) };
 output.Add(record);

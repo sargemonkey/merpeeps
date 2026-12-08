@@ -1,4 +1,4 @@
-// Smoke-test the Merpeeps MCP server over stdio: initialize, list tools, and call
+// Smoke-test the Merpie MCP server over stdio: initialize, list tools, and call
 // one for real against a temp file.
 import { spawn } from 'node:child_process';
 import { writeFileSync, readFileSync, mkdtempSync } from 'node:fs';
@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const DLL = process.argv[2];
-if (!DLL) { console.error('usage: node mcp-smoke.mjs <path-to-Merpeeps.Mcp.dll>'); process.exit(2); }
+if (!DLL) { console.error('usage: node mcp-smoke.mjs <path-to-Merpie.Mcp.dll>'); process.exit(2); }
 
-const dir = mkdtempSync(join(tmpdir(), 'merpeeps-'));
+const dir = mkdtempSync(join(tmpdir(), 'merpie-'));
 const file = join(dir, 'demo.mmd');
 writeFileSync(file, 'flowchart LR\n    A[Start] --> B[End]\n', 'utf8');
 
@@ -61,12 +61,12 @@ send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
 await awaitId(2);
 
 send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: {
-  name: 'merpeeps_set_positions',
+  name: 'merpie_set_positions',
   arguments: { path: file, positionsJson: '{"A":{"x":120,"y":80}}' } } });
 await awaitId(3);
 
 send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: {
-  name: 'merpeeps_validate', arguments: { path: file } } });
+  name: 'merpie_validate', arguments: { path: file } } });
 await awaitId(4);
 
 proc.stdin.end();
@@ -85,7 +85,7 @@ const finalText = readFileSync(file, 'utf8');
 console.log('--- resulting file ---');
 console.log(finalText);
 
-// The values must actually survive — presence of "x-merpeeps" is not enough.
+// The values must actually survive — presence of "x-merpie" is not enough.
 // (An earlier bug wrote `ValueKind: Object` here and still looked green.)
 const positionsStored = /x:\s*120/.test(finalText) && /y:\s*80/.test(finalText);
 const bodyIntact = finalText.includes('A[Start] --> B[End]');

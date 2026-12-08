@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $package = (Resolve-Path -LiteralPath $PackagePath).Path
 $archive = (Resolve-Path -LiteralPath $ArchivePath).Path
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $package 'release-manifest.json') | ConvertFrom-Json
-if ($manifest.product -ne 'Merpie' -or $manifest.metadataKey -ne 'x-merpeeps' -or $manifest.editorOverride -ne 'MERPEEPS_APP') {
+if ($manifest.product -ne 'Merpie' -or $manifest.metadataKey -ne 'x-merpie' -or $manifest.editorOverride -ne 'MERPIE_APP') {
     throw 'Product branding or compatibility identities are wrong.'
 }
 if (!(Test-Path -LiteralPath (Join-Path $package $manifest.executable) -PathType Leaf)) {
@@ -37,6 +37,12 @@ if ($manifest.runtime.StartsWith('osx-')) {
     }
     $icon = Join-Path $contents 'Resources\merpie.icns'
     if ([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($icon), 0, 4) -ne 'icns') { throw 'Invalid macOS icon container.' }
+} elseif ($manifest.runtime -eq 'win-x64') {
+    $pe = [IO.File]::ReadAllBytes((Join-Path $package $manifest.executable))
+    $lfanew = [BitConverter]::ToInt32($pe, 0x3C)
+    $magic = [BitConverter]::ToUInt16($pe, $lfanew + 24)
+    $rsrcRva = [BitConverter]::ToUInt32($pe, $lfanew + 24 + $(if ($magic -eq 0x20B) { 112 } else { 96 }) + 16)
+    if ($rsrcRva -eq 0) { throw 'The Windows executable is missing its embedded Win32 icon resource.' }
 } elseif ($manifest.runtime -eq 'linux-x64') {
     $entry = [IO.File]::ReadAllText((Join-Path $package 'Merpie.desktop'))
     if (!$entry.Contains('Name=Merpie') -or !$entry.Contains('Exec=merpie %F') -or !$entry.Contains('Icon=merpie')) {

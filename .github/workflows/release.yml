@@ -58,9 +58,9 @@ jobs:
         run: ./scripts/test-release-source.ps1
       - name: Runtime-bundled desktop and MCP binaries
         run: |
-          dotnet publish src/Merpeeps.App -c Release -r '${{ matrix.rid }}' --self-contained true -o artifacts/publish/app
+          dotnet publish src/Merpie.App -c Release -r '${{ matrix.rid }}' --self-contained true -o artifacts/publish/app
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet publish src/Merpeeps.Mcp -c Release -r '${{ matrix.rid }}' --self-contained true -o artifacts/publish/mcp
+          dotnet publish src/Merpie.Mcp -c Release -r '${{ matrix.rid }}' --self-contained true -o artifacts/publish/mcp
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Package and verify platform metadata, runtime and checksums
         run: |
@@ -100,24 +100,24 @@ jobs:
       - name: Pack shared NuGet libraries without registry uploads
         run: |
           foreach ($project in 'Core', 'Render', 'Scene') {
-            dotnet pack "src/Merpeeps.$project" -c Release -o artifacts/packages
+            dotnet pack "src/Merpie.$project" -c Release -o artifacts/packages
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
       - name: Clean package consumers, 33 families and 48 dialects
         run: ./scripts/test-package-consumer.ps1 -PackageDirectory artifacts/packages -WorkDirectory artifacts/packed-consumer
       - name: Test and pack the JavaScript companion
         run: |
-          npm ci --prefix packages/merpeeps-mermaid-layout --no-audit --no-fund
+          npm ci --prefix packages/merpie-mermaid-layout --no-audit --no-fund
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npm test --prefix packages/merpeeps-mermaid-layout
+          npm test --prefix packages/merpie-mermaid-layout
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node oracle/package-consumer-test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          npm pack ./packages/merpeeps-mermaid-layout --pack-destination artifacts/packages
+          npm pack ./packages/merpie-mermaid-layout --pack-destination artifacts/packages
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Verify offline browser contrast, geometry and output alpha
         env:
-          MERPEEPS_ORACLE_CHANNEL: bundled
+          MERPIE_ORACLE_CHANNEL: bundled
         run: |
           npm ci --prefix oracle --no-audit --no-fund
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -126,7 +126,7 @@ jobs:
             npx playwright install --with-deps chromium
             if ($LASTEXITCODE) { throw 'Browser acceptance dependency setup failed.' }
           } finally { Pop-Location }
-          dotnet build src/Merpeeps.Cli -c Release --nologo -v quiet
+          dotnet build src/Merpie.Cli -c Release --nologo -v quiet
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node oracle/theme-export-test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

@@ -26,6 +26,27 @@ Pending gates: human reports and normal signed/notarized installation experience
 CI can prepare and verify fixtures, repeated theme switches, pixel/contrast/alpha
 checks and package integrity, but cannot supply human usability approval.
 
+## Native editable Office export gate
+
+For all 33 catalog diagram families and 48 dialects, schema/package validation
+is necessary but not sufficient. In actual target Office clients, open without
+repair, inspect geometry and contrast, edit a native label/object, save, close
+and reopen. Confirm shapes, text, groups, connector references and styling
+remain native; no image conversion or source mutation is acceptable.
+
+PowerPoint cases must include manual straight and two-to-five-segment bent
+routes in both axes/directions, overshoots, and a diagonal manual approach.
+PowerPoint rejects some schema-valid `p:cxnSp` objects containing `a:custGeom`.
+Export connectors with native presets; preserve other routes as native freeforms.
+Presets must reproduce route geometry within 0.01 output pixel. Freeform cases
+must preserve the exact path and visibly report detached endpoints; do not
+square diagonals merely to keep auto-attachment. Never accept PowerPoint's
+repair prompt as a passing open test.
+
+Word contrast acceptance requires both light and dark document-page display,
+not just Office chrome or a light PDF. The separate transparent-textbox
+dark-page limitation remains open until actual client checks establish a fix.
+
 ## Signing gate
 
 `scripts/check-signing-readiness.ps1` reports availability, not completion.

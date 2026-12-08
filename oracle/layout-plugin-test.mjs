@@ -1,4 +1,4 @@
-// Does the layout plugin actually place nodes where Merpeeps says?
+// Does the layout plugin actually place nodes where Merpie says?
 //
 // "It rendered without throwing" is not the claim. The claim is that a node
 // stored at (x, y) is drawn at (x, y). That is only checkable by rendering in a
@@ -11,7 +11,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
-const PORT = Number(process.env.MERPEEPS_PLUGIN_PORT ?? 8891);
+const PORT = Number(process.env.MERPIE_PLUGIN_PORT ?? 8891);
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript',
                '.js': 'text/javascript', '.json': 'application/json' };
 
@@ -32,7 +32,7 @@ const server = await new Promise((resolve) => {
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
 const pageErrors = [];
@@ -41,11 +41,11 @@ await page.goto(`http://127.0.0.1:${PORT}/plugin-page.html`, { waitUntil: 'load'
 
 const results = await page.evaluate(async () => {
   const mermaid = (await import('./node_modules/mermaid/dist/mermaid.esm.mjs')).default;
-  const { registerMerpeepsLayout, renderWithLayout } =
-    await import('./node_modules/merpeeps-mermaid-layout/src/mermaid-plugin.js');
+  const { registerMerpieLayout, renderWithLayout } =
+    await import('./node_modules/merpie-mermaid-layout/src/mermaid-plugin.js');
 
   mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true });
-  registerMerpeepsLayout(mermaid);
+  registerMerpieLayout(mermaid);
 
   const stage = document.getElementById('stage');
 
@@ -74,7 +74,7 @@ const results = await page.evaluate(async () => {
 
   // ---------------------------------------------------------- stored layout
   const positioned = `---
-x-merpeeps:
+x-merpie:
   spec: 1
   layout:
     engine: manual
@@ -99,7 +99,7 @@ flowchart LR
       const key = idFor(nodes, id);
       if (!key) { detail[id] = 'not drawn'; continue; }
       const n = nodes[key];
-      // Merpeeps stores the top-left; mermaid draws from the centre.
+      // Merpie stores the top-left; mermaid draws from the centre.
       const dx = Math.abs((n.cx - n.w / 2) - x);
       const dy = Math.abs((n.cy - n.h / 2) - y);
       detail[id] = { dx: +dx.toFixed(1), dy: +dy.toFixed(1) };
@@ -135,7 +135,7 @@ flowchart LR
     // Control: does stock mermaid produce markers when measured the same way?
     // Without this, a zero could just as easily mean the measurement is wrong.
     // (It did: mermaid does not nest markers under <defs>.)
-    const { strip } = await import('./node_modules/merpeeps-mermaid-layout/src/index.js');
+    const { strip } = await import('./node_modules/merpie-mermaid-layout/src/index.js');
     const { svg: control } = await mermaid.render('p3ctl', strip(positioned));
     stage.innerHTML = control;
     const controlMarkers = stage.querySelectorAll('marker').length;
@@ -199,7 +199,7 @@ flowchart LR
   }
 
   const grouped = `---
-x-merpeeps:
+x-merpie:
   spec: 1
   layout:
     nodes:
@@ -222,7 +222,7 @@ flowchart LR
 
   // -------------------------------------------------- partial stored layout
   const partial = `---
-x-merpeeps:
+x-merpie:
   spec: 1
   layout:
     nodes:
@@ -246,7 +246,7 @@ flowchart LR
 
   // ------------------------------------------------------------- styling
   const styledSrc = `---
-x-merpeeps:
+x-merpie:
   spec: 1
   layout:
     nodes:
@@ -303,7 +303,7 @@ flowchart LR
   // Styling must survive the fall-through path too, where mermaid does the
   // layout and there is no plugin hook to paint through.
   const styledNoLayout = `---
-x-merpeeps:
+x-merpie:
   spec: 1
   style:
     nodes:
@@ -331,7 +331,7 @@ flowchart LR
     await renderWithLayout(mermaid, 'p7', before);
     check('rendering does not mutate the caller\'s source', before === positioned);
     check('layout selection is never written to the source',
-      !positioned.includes('layout: merpeeps'));
+      !positioned.includes('layout: merpie'));
   } catch (e) {
     check('rendering does not mutate the caller\'s source', false,
       String(e?.message ?? e));

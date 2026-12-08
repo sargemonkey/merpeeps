@@ -1,4 +1,4 @@
-// Does a stock mermaid renderer care about the `x-merpeeps` frontmatter block?
+// Does a stock mermaid renderer care about the `x-merpie` frontmatter block?
 //
 // The whole format rests on "mermaid ignores unknown frontmatter keys", which
 // is a claim about someone else's software and therefore has to be measured
@@ -8,7 +8,7 @@
 //
 //   * the rendered SVG, byte for byte
 //   * every console message mermaid emits (a silent warning still counts)
-//   * whether any Merpeeps token reaches the user-visible text
+//   * whether any Merpie token reaches the user-visible text
 //
 // Usage: node oracle/frontmatter-proof.mjs [path-to.mmd]
 
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const TARGET = resolve(process.argv[2]
   ?? fileURLToPath(new URL('../docs/styled-sample.mmd', import.meta.url)));
-const PORT = Number(process.env.MERPEEPS_PROOF_PORT ?? 8887);
+const PORT = Number(process.env.MERPIE_PROOF_PORT ?? 8887);
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript',
                '.js': 'text/javascript', '.json': 'application/json' };
 
@@ -42,7 +42,7 @@ const server = await new Promise((r) => {
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 
@@ -56,7 +56,7 @@ await page.goto(`http://127.0.0.1:${PORT}/plugin-page.html`, { waitUntil: 'load'
 
 const result = await page.evaluate(async (src) => {
   const mermaid = (await import('./node_modules/mermaid/dist/mermaid.esm.mjs')).default;
-  const { strip, parse } = await import('./node_modules/merpeeps-mermaid-layout/src/index.js');
+  const { strip, parse } = await import('./node_modules/merpie-mermaid-layout/src/index.js');
 
   // Turn logging all the way up: the question is whether mermaid notices the
   // block at all, and a default log level would hide a warning.
@@ -88,7 +88,7 @@ const result = await page.evaluate(async (src) => {
   const a = visible(withMeta);
   const b = visible(without);
 
-  const TOKENS = ['x-merpeeps', 'merpeeps', 'spec', 'layout', 'engine',
+  const TOKENS = ['x-merpie', 'merpie', 'spec', 'layout', 'engine',
                   'strokeWidth', 'dashed', 'DAE8FC'];
 
   // Normalise the per-render id prefix mermaid mints, then find the first real
@@ -143,7 +143,7 @@ const complaints = console_.filter((m) =>
 console.log(`file: ${TARGET}`);
 console.log(JSON.stringify(result, null, 2));
 console.log(`console complaints mentioning the metadata: ${
-  complaints.filter(c => /merpeeps|frontmatter|yaml/i.test(c.text)).length}`);
+  complaints.filter(c => /merpie|frontmatter|yaml/i.test(c.text)).length}`);
 for (const c of complaints.slice(0, 8)) {
   console.log(`  [${c.type}] ${c.text.slice(0, 140)}`);
 }
@@ -158,7 +158,7 @@ const ok =
   // Byte equality is only meaningful when the renderer is byte-deterministic
   // to begin with. Where it is not, the visible surface is the real test.
   (result.svgIdenticalIgnoringIds || !result.rendererIsDeterministic) &&
-  complaints.filter(c => /merpeeps|frontmatter/i.test(c.text)).length === 0;
+  complaints.filter(c => /merpie|frontmatter/i.test(c.text)).length === 0;
 
 if (!result.rendererIsDeterministic) {
   console.log('\nnote: mermaid does not render this diagram byte-identically ' +

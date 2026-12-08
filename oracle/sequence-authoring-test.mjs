@@ -7,11 +7,11 @@ import { chromium } from 'playwright';
 const [shell, file] = process.argv.slice(2);
 if (!shell || !file) throw new Error('usage: sequence-authoring-test.mjs <validation-shell.html> <authored-sequence.json>');
 const cases = JSON.parse(await readFile(file, 'utf8'));
-const browser = await chromium.launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' });
+const browser = await chromium.launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' });
 try {
   const page = await browser.newPage();
   await page.goto(pathToFileURL(resolve(shell)).href);
-  await page.waitForFunction(() => window.merpeepsValidation?.ready);
+  await page.waitForFunction(() => window.merpieValidation?.ready);
   const results = await page.evaluate(async cases => {
     const engine = globalThis.mermaid ?? globalThis.__esbuild_esm_mermaid_nm?.mermaid?.default
       ?? globalThis.__esbuild_esm_mermaid_nm?.mermaid;

@@ -3,7 +3,7 @@
  * Where does mermaid's own `style` statement actually work?
  *
  * The question this answers: mermaid can already express `style B fill:#969` for
- * flowcharts, so does the Merpeeps style layer duplicate something that already
+ * flowcharts, so does the Merpie style layer duplicate something that already
  * exists? The honest answer depends entirely on which diagram types accept it,
  * and that is a question for the renderer, not for the documentation.
  *
@@ -49,7 +49,7 @@ const cases = [
 ];
 
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
 await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });

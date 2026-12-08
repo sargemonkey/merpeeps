@@ -1,6 +1,6 @@
 # Merpie
 
-<img src="src/Merpeeps.App/Assets/Brand/merpie-mark.svg" width="96" alt="Merpie sea-magpie icon">
+<img src="src/Merpie.App/Assets/Brand/merpie-mark.svg" width="96" alt="Merpie sea-magpie icon">
 
 **Create, edit, enhance and export Mermaid diagrams.**
 
@@ -12,7 +12,7 @@ Start a new diagram or open an existing `.mmd` file, edit its structure and
 content, enhance its appearance, refine its layout, and export it for sharing.
 Mermaid source remains editable throughout the workflow.
 
-The **Merpeeps** libraries, CLI and MCP server provide the underlying diagram
+The **Merpie** libraries, CLI and MCP server provide the underlying diagram
 editing, enhancement, layout and rendering tools for applications, scripts and
 coding agents.
 
@@ -27,7 +27,7 @@ coding agents.
 - **Enhance diagrams:** colors, icons, labels and type-specific presentation
   settings, with light/dark app appearance.
 - **Export and share:** editable Mermaid source, plain or style-baked Mermaid,
-  standalone SVG, native editable Word documents for supported graph families,
+  standalone SVG, native editable Word documents and PowerPoint slides across all 33 diagram families,
   and offline HTML previews.
 - **Control layout:** move supported nodes and groups, apply automatic layouts,
   and multi-select, align or distribute elements in Flowchart, State, Class and
@@ -63,11 +63,16 @@ then save the editable source or export a shareable result.
 
 | Output | Purpose |
 |---|---|
-| Mermaid `.mmd` | Editable diagram source with Merpeeps enhancements and saved presentation |
+| Mermaid `.mmd` | Editable diagram source with Merpie enhancements and saved presentation |
 | Plain or style-baked Mermaid `.mmd` | Source for standard Mermaid tooling; baking converts supported colors to native styling and reports dropped enhancements |
 | SVG `.svg` | Standalone vector output with diagram styling, icons and saved placement |
-| Word `.docx` | Native editable shapes, text and connectors for Flowchart, State, Class and ER; no image substitution |
+| Word `.docx` | Native editable shapes, text and connectors across all 33 diagram families; no image substitution |
+| PowerPoint `.pptx` | One editable 16:9 slide with native shapes, text, groups and connectors across all 33 diagram families |
 | Offline HTML `.html` | CLI-generated, self-contained Mermaid reference preview, with metadata-aware rendering where supported |
+
+PowerPoint preserves manual routes. Where a linked connector cannot reproduce
+a route, the path remains an editable freeform and export reports that its
+endpoints will not automatically follow moved nodes.
 
 SVG export offers document/light/dark appearance and an independent transparent
 outer canvas. Intentional node/group fills and label backplates remain.
@@ -98,12 +103,12 @@ Install the **.NET 10 SDK**, then run:
 git clone https://github.com/sargemonkey/merpeeps.git merpie
 cd merpie
 cd src
-dotnet run --project Merpeeps.App
+dotnet run --project Merpie.App
 ```
 
 The app opens the diagram gallery. Choose a diagram type to create an empty
 document, or open an existing `.mmd` file. The source project is named
-`Merpeeps.App`; the desktop executable is `Merpie.App`.
+`Merpie.App`; the desktop executable is `Merpie.App`.
 
 Node.js is not required to build or run the desktop editor. The optional
 reference-rendering pane uses a platform web engine, and Linux builds require
@@ -114,14 +119,14 @@ editing controls and platform requirements.
 
 Diagrams stay in `.mmd` files rather than a separate proprietary project format.
 Structural edits update the Mermaid source. Presentation enhancements can be
-stored in an `x-merpeeps` metadata block without changing the diagram body.
+stored in an `x-merpie` metadata block without changing the diagram body.
 
 <details>
 <summary>Example: a Flowchart with saved presentation metadata</summary>
 
 ```yaml
 ---
-x-merpeeps:
+x-merpie:
   spec: 1
   layout:
     nodes:
@@ -145,14 +150,15 @@ body; structural edits update the Mermaid source.
 
 ## CLI and MCP
 
-The CLI is named `merpeeps`. From the repository's `src` directory:
+The CLI is named `merpie`. From the repository's `src` directory:
 
 ```text
-dotnet run --project Merpeeps.Cli -- capabilities diagram.mmd
-dotnet run --project Merpeeps.Cli -- svg diagram.mmd --out diagram.svg
-dotnet run --project Merpeeps.Cli -- svg diagram.mmd --theme dark --transparent --out diagram.svg
-dotnet run --project Merpeeps.Cli -- docx diagram.mmd --out diagram.docx
-dotnet run --project Merpeeps.Cli -- preview diagram.mmd --out diagram.html
+dotnet run --project Merpie.Cli -- capabilities diagram.mmd
+dotnet run --project Merpie.Cli -- svg diagram.mmd --out diagram.svg
+dotnet run --project Merpie.Cli -- svg diagram.mmd --theme dark --transparent --out diagram.svg
+dotnet run --project Merpie.Cli -- docx diagram.mmd --out diagram.docx
+dotnet run --project Merpie.Cli -- pptx diagram.mmd --out diagram.pptx
+dotnet run --project Merpie.Cli -- preview diagram.mmd --out diagram.html
 ```
 
 `capabilities` reports native support. `validate` checks metadata invariants,
@@ -163,8 +169,8 @@ The MCP server exposes supported operations to coding agents over stdio.
 See the [user guide](docs/GUIDE.md) for server configuration, edit operations,
 layout engines and command options.
 
-Native Word export is a one-way export. Labels and graphical objects remain
-editable in Word, but Word edits do not automatically update Mermaid source.
+Native Word and PowerPoint exports are one-way exports. Labels and graphical objects remain
+editable in their Office application, but edits do not automatically update Mermaid source.
 Page fitting, fonts and client rendering can differ. Unsupported families or
 graphics are reported rather than silently replaced with an image.
 
@@ -174,10 +180,10 @@ The editor is built on reusable components:
 
 | Component | Purpose |
 |---|---|
-| [`Merpeeps.Core`](src/Merpeeps.Core/PACKAGE.md) | C# diagram models, parsing, reversible edits, layout, metadata and SVG export |
-| [`Merpeeps.Render`](src/Merpeeps.Render/PACKAGE.md) | Bundled offline Mermaid reference rendering and syntax-validation assets |
-| [`Merpeeps.Scene`](docs/SCENES.md) | A separate visual-scene contract for geometry, styling and host-owned content references |
-| [`merpeeps-mermaid-layout`](packages/merpeeps-mermaid-layout) | JavaScript metadata utilities and a Mermaid saved-layout renderer |
+| [`Merpie.Core`](src/Merpie.Core/PACKAGE.md) | C# diagram models, parsing, reversible edits, layout, metadata and SVG export |
+| [`Merpie.Render`](src/Merpie.Render/PACKAGE.md) | Bundled offline Mermaid reference rendering and syntax-validation assets |
+| [`Merpie.Scene`](docs/SCENES.md) | A separate visual-scene contract for geometry, styling and host-owned content references |
+| [`merpie-mermaid-layout`](packages/merpie-mermaid-layout) | JavaScript metadata utilities and a Mermaid saved-layout renderer |
 
 The JavaScript companion is **not a port of the C# editor or its all-family
 authoring engine**. The libraries and companion have separate version lines;
@@ -188,11 +194,11 @@ In a browser application with the JavaScript companion available:
 ```js
 import mermaid from 'mermaid';
 import {
-  registerMerpeepsLayout,
+  registerMerpieLayout,
   renderWithLayout,
-} from 'merpeeps-mermaid-layout/mermaid';
+} from 'merpie-mermaid-layout/mermaid';
 
-registerMerpeepsLayout(mermaid);
+registerMerpieLayout(mermaid);
 const { svg } = await renderWithLayout(mermaid, 'diagram', source);
 ```
 
@@ -201,7 +207,7 @@ The explicit Flowchart geometry path also preserves captured group frames,
 label placement and sampled routes. Documents without applicable stored layout
 use Mermaid's normal renderer.
 
-The `Merpeeps` package names, `merpeeps` commands and `x-merpeeps` metadata key
+The `Merpie` package names, `merpie` commands and `x-merpie` metadata key
 are retained technical identifiers. The desktop product is Merpie.
 
 ## Documentation and contributing

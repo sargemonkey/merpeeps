@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PKG = fileURLToPath(new URL('../packages/merpeeps-mermaid-layout', import.meta.url));
+const PKG = fileURLToPath(new URL('../packages/merpie-mermaid-layout', import.meta.url));
 const isWindows = process.platform === 'win32';
 const npm = isWindows ? 'npm.cmd' : 'npm';
 
@@ -26,7 +26,7 @@ const run = (args, cwd) =>
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
-const scratch = mkdtempSync(join(tmpdir(), 'merpeeps-consumer-'));
+const scratch = mkdtempSync(join(tmpdir(), 'merpie-consumer-'));
 let failures = 0;
 
 try {
@@ -42,9 +42,9 @@ try {
 
   const smoke = `
 import { getPositions, setPositions, getStyles, setStyles,
-         validate, strip, staleIds } from 'merpeeps-mermaid-layout';
-import { registerMerpeepsLayout, renderWithLayout, LAYOUT_NAME } from 'merpeeps-mermaid-layout/mermaid';
-import { harvestRenderedGeometry, replayRenderedGeometry, harvestTextGeometry } from 'merpeeps-mermaid-layout/geometry';
+         validate, strip, staleIds } from 'merpie-mermaid-layout';
+import { registerMerpieLayout, renderWithLayout, LAYOUT_NAME } from 'merpie-mermaid-layout/mermaid';
+import { harvestRenderedGeometry, replayRenderedGeometry, harvestTextGeometry } from 'merpie-mermaid-layout/geometry';
 
 const src = \`---
 title: Payments
@@ -77,17 +77,17 @@ check('idempotent', setPositions(styled, getPositions(styled)) === styled);
 
 // The mermaid subpath is a separate entry in the exports map, so it can be
 // broken independently of the main one.
-check('merpeeps-mermaid-layout/mermaid resolves', typeof registerMerpeepsLayout === 'function');
+check('merpie-mermaid-layout/mermaid resolves', typeof registerMerpieLayout === 'function');
 check('renderWithLayout is exported', typeof renderWithLayout === 'function');
-check('layout name is stable', LAYOUT_NAME === 'merpeeps');
+check('layout name is stable', LAYOUT_NAME === 'merpie');
 check('new geometry subpath resolves from the actual tarball',
   [harvestRenderedGeometry, replayRenderedGeometry, harvestTextGeometry].every(fn => typeof fn === 'function'));
 
 // The plugin must not need mermaid at import time — the caller supplies it.
 check('plugin registers against a stand-in mermaid', (() => {
   const calls = [];
-  registerMerpeepsLayout({ registerLayoutLoaders: (l) => calls.push(l), render: async () => ({ svg: '' }) });
-  return calls.length === 1 && calls[0][0].name === 'merpeeps';
+  registerMerpieLayout({ registerLayoutLoaders: (l) => calls.push(l), render: async () => ({ svg: '' }) });
+  return calls.length === 1 && calls[0][0].name === 'merpie';
 })());
 
 process.exit(bad === 0 ? 0 : 1);

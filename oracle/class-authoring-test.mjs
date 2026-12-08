@@ -8,11 +8,11 @@ const [shell, casesFile] = process.argv.slice(2);
 if (!shell || !casesFile) throw new Error('usage: class-authoring-test.mjs <validation-shell.html> <authored-cases.json>');
 const cases = JSON.parse(await readFile(casesFile, 'utf8'));
 assert.equal(cases.length, 2);
-const browser = await chromium.launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' });
+const browser = await chromium.launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' });
 try {
   const page = await browser.newPage();
   await page.goto(pathToFileURL(resolve(shell)).href);
-  await page.waitForFunction(() => window.merpeepsValidation?.ready);
+  await page.waitForFunction(() => window.merpieValidation?.ready);
   const results = await page.evaluate(async cases => {
     const engine = globalThis.mermaid ?? globalThis.__esbuild_esm_mermaid_nm?.mermaid?.default
       ?? globalThis.__esbuild_esm_mermaid_nm?.mermaid;

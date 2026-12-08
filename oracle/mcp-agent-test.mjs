@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const DLL = process.argv[2];
-if (!DLL) { console.error('usage: node mcp-agent-test.mjs <Merpeeps.Mcp.dll>'); process.exit(2); }
+if (!DLL) { console.error('usage: node mcp-agent-test.mjs <Merpie.Mcp.dll>'); process.exit(2); }
 
-const dir = mkdtempSync(join(tmpdir(), 'merpeeps-agent-'));
+const dir = mkdtempSync(join(tmpdir(), 'merpie-agent-'));
 const file = join(dir, 'arch.mmd');
 const ORIGINAL = `flowchart TD
     api[API] --> db[(Database)]
@@ -91,12 +91,12 @@ const tools = (responses.find(r => r.id === toolsId)?.result?.tools ?? [])
 
 // 1. Understand the diagram WITHOUT reading the file.
 const describeId = send('tools/call',
-  { name: 'merpeeps_describe', arguments: { path: file } });
+  { name: 'merpie_describe', arguments: { path: file } });
 await awaitId(describeId);
 const described = resultOf(describeId);
 
 // 2. Extend it in one batch call.
-const editId = send('tools/call', { name: 'merpeeps_edit', arguments: {
+const editId = send('tools/call', { name: 'merpie_edit', arguments: {
   path: file,
   operationsJson: JSON.stringify([
     { op: 'addNode', id: 'cache', label: 'Redis', shape: 'cylinder' },
@@ -110,7 +110,7 @@ await awaitId(editId);
 const edited = resultOf(editId);
 
 // 3. Let the engine position the new nodes.
-const layoutId = send('tools/call', { name: 'merpeeps_layout', arguments: { path: file } });
+const layoutId = send('tools/call', { name: 'merpie_layout', arguments: { path: file } });
 await awaitId(layoutId);
 const laidOut = resultOf(layoutId);
 
@@ -118,29 +118,29 @@ const laidOut = resultOf(layoutId);
 // not have to guess engine names, and asking for a bad one must fail loudly
 // rather than silently falling back to something else.
 const enginesId = send('tools/call',
-  { name: 'merpeeps_layout_engines', arguments: {} });
+  { name: 'merpie_layout_engines', arguments: {} });
 await awaitId(enginesId);
 const engines = resultOf(enginesId);
 
 const treeId = send('tools/call',
-  { name: 'merpeeps_layout', arguments: { path: file, engine: 'tree' } });
+  { name: 'merpie_layout', arguments: { path: file, engine: 'tree' } });
 await awaitId(treeId);
 const tree = resultOf(treeId);
 const afterTree = readFileSync(file, 'utf8');
 
 const badEngineId = send('tools/call',
-  { name: 'merpeeps_layout', arguments: { path: file, engine: 'not-an-engine' } });
+  { name: 'merpie_layout', arguments: { path: file, engine: 'not-an-engine' } });
 await awaitId(badEngineId);
 const badEngine = resultOf(badEngineId);
 const afterBadEngine = readFileSync(file, 'utf8');
 
 // 4. Confirm invariants still hold.
-const validateId = send('tools/call', { name: 'merpeeps_validate', arguments: { path: file } });
+const validateId = send('tools/call', { name: 'merpie_validate', arguments: { path: file } });
 await awaitId(validateId);
 const validated = resultOf(validateId);
 
 // 5. A bad batch must change nothing.
-const badId = send('tools/call', { name: 'merpeeps_edit', arguments: {
+const badId = send('tools/call', { name: 'merpie_edit', arguments: {
   path: file,
   operationsJson: JSON.stringify([{ op: 'connect', from: 'api', to: 'ghost' }]),
 } });
@@ -150,18 +150,18 @@ const rejected = resultOf(badId);
 // 6. Rendering. An agent that can edit a diagram but cannot produce a picture
 //    of it has to hand the file back and ask someone else to look at it.
 const svgPath = join(dir, 'out.svg');
-const svgId = send('tools/call', { name: 'merpeeps_svg', arguments: { path: file, outPath: svgPath } });
+const svgId = send('tools/call', { name: 'merpie_svg', arguments: { path: file, outPath: svgPath } });
 await awaitId(svgId);
 const rendered = resultOf(svgId);
 
 const transparentPath = join(dir, 'transparent.svg');
-const transparentId = send('tools/call', { name: 'merpeeps_svg', arguments: {
+const transparentId = send('tools/call', { name: 'merpie_svg', arguments: {
   path: file, outPath: transparentPath, theme: 'dark', transparentBackground: true,
 } });
 await awaitId(transparentId);
 const transparent = resultOf(transparentId);
 
-const bakeId = send('tools/call', { name: 'merpeeps_bake', arguments: { path: file } });
+const bakeId = send('tools/call', { name: 'merpie_bake', arguments: { path: file } });
 await awaitId(bakeId);
 const baked = resultOf(bakeId);
 

@@ -1,5 +1,5 @@
 // Produce a side-by-side image: the same diagram drawn by mermaid's own layout
-// and by the Merpeeps layout plugin. Numbers in a test report are the proof; this is
+// and by the Merpie layout plugin. Numbers in a test report are the proof; this is
 // for humans deciding whether the result is any good.
 //
 //   node oracle/plugin-screenshot.mjs [outputPath]
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const OUT = resolve(process.argv[2]
   ?? fileURLToPath(new URL('../docs/layout-plugin-proof.png', import.meta.url)));
-const PORT = Number(process.env.MERPEEPS_SHOT_PORT ?? 8890);
+const PORT = Number(process.env.MERPIE_SHOT_PORT ?? 8890);
 const MIME = { '.html': 'text/html', '.mjs': 'text/javascript',
                '.js': 'text/javascript', '.json': 'application/json' };
 
@@ -33,7 +33,7 @@ const server = await new Promise((r) => {
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({
   viewport: { width: 1500, height: 760 }, deviceScaleFactor: 2,
@@ -43,18 +43,18 @@ await page.goto(`http://127.0.0.1:${PORT}/plugin-page.html`, { waitUntil: 'load'
 
 await page.evaluate(async () => {
   const mermaid = (await import('./node_modules/mermaid/dist/mermaid.esm.mjs')).default;
-  const { registerMerpeepsLayout, renderWithLayout } =
-    await import('./node_modules/merpeeps-mermaid-layout/src/mermaid-plugin.js');
-  const { strip } = await import('./node_modules/merpeeps-mermaid-layout/src/index.js');
+  const { registerMerpieLayout, renderWithLayout } =
+    await import('./node_modules/merpie-mermaid-layout/src/mermaid-plugin.js');
+  const { strip } = await import('./node_modules/merpie-mermaid-layout/src/index.js');
 
   mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true });
-  registerMerpeepsLayout(mermaid);
+  registerMerpieLayout(mermaid);
 
   // A deliberate arrangement: the two stores side by side beneath their
   // services, and the queue parked out to the right. Auto-layout will not
   // produce this, which is the entire point.
   const src = `---
-x-merpeeps:
+x-merpie:
   spec: 1
   layout:
     engine: manual
@@ -86,7 +86,7 @@ flowchart LR
 `;
 
   const { svg: auto } = await mermaid.render('shotAuto', strip(src));
-  const { svg: merpeeps } = await renderWithLayout(mermaid, 'shotMerpeeps', src);
+  const { svg: merpie } = await renderWithLayout(mermaid, 'shotMerpie', src);
 
   const pane = (title, note, svg) => `
     <div style="flex:1;min-width:0;border:1px solid #d8dee4;border-radius:10px;
@@ -104,8 +104,8 @@ flowchart LR
   document.body.innerHTML = `
     <div style="display:flex;gap:20px;align-items:stretch">
       ${pane('Stock mermaid', 'Same file, metadata stripped — layout derived, no styling', auto)}
-      ${pane('With the Merpeeps layout plugin',
-             'Positions and styling read from the file and applied', merpeeps)}
+      ${pane('With the Merpie layout plugin',
+             'Positions and styling read from the file and applied', merpie)}
     </div>`;
 
   for (const s of document.querySelectorAll('svg')) {

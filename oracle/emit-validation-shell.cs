@@ -1,6 +1,6 @@
-#:project ../src/Merpeeps.Render/Merpeeps.Render.csproj
+#:project ../src/Merpie.Render/Merpie.Render.csproj
 
-using Merpeeps.Render;
+using Merpie.Render;
 
 if (args.Length != 1)
     throw new ArgumentException("usage: dotnet run --file emit-validation-shell.cs -- <output.html>");

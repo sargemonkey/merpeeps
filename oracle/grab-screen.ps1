@@ -4,8 +4,8 @@
 # Tooltips and dropdowns are separate top-level windows, so a per-window
 # capture misses them; only a desktop capture shows where they actually land.
 param(
-    [string]$Process = "Merpeeps.App",
-    [string]$Out = "$env:TEMP\merpeeps-screen.png",
+    [string]$Process = "Merpie.App",
+    [string]$Out = "$env:TEMP\merpie-screen.png",
     [int]$DelaySeconds = 0,
     [int]$Margin = 220)
 

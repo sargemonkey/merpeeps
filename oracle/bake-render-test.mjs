@@ -2,16 +2,16 @@
 /**
  * Does baked output render correctly with NO plugin?
  *
- * That is the entire promise of `merpeeps bake`: take a document whose styling
+ * That is the entire promise of `merpie bake`: take a document whose styling
  * lives in metadata and produce plain mermaid that shows the same colours
  * anywhere mermaid runs — GitHub, GitLab, Notion — with nothing installed.
  *
  * The test renders three ways and compares:
  *   stripped : the plain body, no styling at all           (the "before")
- *   baked    : the output of `merpeeps bake`, stock mermaid  (the claim)
- *   merpeeps   : the original, through our layout plugin     (the reference)
+ *   baked    : the output of `merpie bake`, stock mermaid  (the claim)
+ *   merpie   : the original, through our layout plugin     (the reference)
  *
- * The claim holds only if baked matches merpeeps on colour while stripped does
+ * The claim holds only if baked matches merpie on colour while stripped does
  * not. Rendering without throwing proves nothing on its own — a diagram that
  * silently ignored every `style` statement would pass that.
  */
@@ -22,8 +22,8 @@ import { join, resolve } from 'node:path';
 
 const repo = resolve(import.meta.dirname, '..');
 const here = import.meta.dirname;
-const cli = process.env.MERPEEPS_TEST_CLI
-  ?? join(repo, 'src', 'Merpeeps.Cli', 'bin', 'Release', 'net10.0', 'merpeeps.dll');
+const cli = process.env.MERPIE_TEST_CLI
+  ?? join(repo, 'src', 'Merpie.Cli', 'bin', 'Release', 'net10.0', 'merpie.dll');
 // Reads the gate's own fixture, not docs/styled-sample.mmd. That file is what
 // the editor opens by default, so anyone trying the app out edits it — which
 // silently changed the diagram under three gates and failed them on code that
@@ -50,7 +50,7 @@ const note = (ok, msg) => {
 };
 
 note(baked.includes('style '), 'bake emitted style statements');
-note(!baked.includes('x-merpeeps'), 'baked output carries no metadata block');
+note(!baked.includes('x-merpie'), 'baked output carries no metadata block');
 note(!stripped.includes('style '), 'the stripped control has no styling');
 
 const server = createServer((req, res) => {
@@ -93,7 +93,7 @@ await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 
@@ -133,11 +133,11 @@ const out = await page.evaluate(async ({ baked, stripped, original }) => {
   } catch (e) { result.strippedError = String(e?.message ?? e).slice(0, 200); }
 
   try {
-    const plugin = await import('/node_modules/merpeeps-mermaid-layout/src/mermaid-plugin.js');
-    plugin.registerMerpeepsLayout(m);
+    const plugin = await import('/node_modules/merpie-mermaid-layout/src/mermaid-plugin.js');
+    plugin.registerMerpieLayout(m);
     const { svg } = await plugin.renderWithLayout(m, 'mm', original);
-    result.merpeeps = paintOf(svg);
-  } catch (e) { result.merpeepsError = String(e?.message ?? e).slice(0, 200); }
+    result.merpie = paintOf(svg);
+  } catch (e) { result.merpieError = String(e?.message ?? e).slice(0, 200); }
 
   return result;
 }, { baked, stripped, original });
@@ -147,18 +147,18 @@ server.close();
 
 note(!out.bakedError, 'baked output renders in stock mermaid' + (out.bakedError ? ` — ${out.bakedError}` : ''));
 note(!out.strippedError, 'stripped control renders' + (out.strippedError ? ` — ${out.strippedError}` : ''));
-note(!out.merpeepsError, 'plugin reference renders' + (out.merpeepsError ? ` — ${out.merpeepsError}` : ''));
+note(!out.merpieError, 'plugin reference renders' + (out.merpieError ? ` — ${out.merpieError}` : ''));
 note(pageErrors.length === 0, 'no uncaught page errors' + (pageErrors.length ? ` — ${pageErrors[0]}` : ''));
 
-if (out.baked && out.stripped && out.merpeeps) {
-  const ids = Object.keys(out.merpeeps).filter((id) => out.baked[id] && out.stripped[id]);
+if (out.baked && out.stripped && out.merpie) {
+  const ids = Object.keys(out.merpie).filter((id) => out.baked[id] && out.stripped[id]);
   note(ids.length >= 5, `compared ${ids.length} nodes across all three renders`);
 
-  const matched = ids.filter((id) => out.baked[id].fill === out.merpeeps[id].fill);
+  const matched = ids.filter((id) => out.baked[id].fill === out.merpie[id].fill);
   note(matched.length === ids.length,
     `baked fills match the plugin reference on every node (${matched.length}/${ids.length})`);
 
-  // Without this, "baked matches merpeeps" could just mean mermaid's default
+  // Without this, "baked matches merpie" could just mean mermaid's default
   // palette happens to equal the stored colours and nothing was applied at all.
   const changed = ids.filter((id) => out.stripped[id].fill !== out.baked[id].fill);
   note(changed.length === ids.length,
@@ -168,9 +168,9 @@ if (out.baked && out.stripped && out.merpeeps) {
   note(dashed.length > 0, `dashed outlines survived the bake (${dashed.length} node(s))`);
 
   for (const id of ids) {
-    const flag = out.baked[id].fill === out.merpeeps[id].fill ? ' ' : '!';
+    const flag = out.baked[id].fill === out.merpie[id].fill ? ' ' : '!';
     console.log(`     ${flag} ${id.padEnd(8)} plain=${out.stripped[id].fill.padEnd(20)}`
-      + ` baked=${out.baked[id].fill.padEnd(20)} plugin=${out.merpeeps[id].fill}`);
+      + ` baked=${out.baked[id].fill.padEnd(20)} plugin=${out.merpie[id].fill}`);
   }
 } else {
   note(false, 'could not compare — at least one render produced no nodes');

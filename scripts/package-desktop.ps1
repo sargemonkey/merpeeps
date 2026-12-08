@@ -33,7 +33,7 @@ foreach ($asset in 'merpie-app-icon.ico', 'merpie-app-icon.icns', 'merpie-app-ic
 }
 if ($McpPublishPath) {
     $mcp = (Resolve-Path -LiteralPath $McpPublishPath).Path
-    if (!(Test-Path -LiteralPath (Join-Path $mcp 'Merpeeps.Mcp.dll') -PathType Leaf)) {
+    if (!(Test-Path -LiteralPath (Join-Path $mcp 'Merpie.Mcp.dll') -PathType Leaf)) {
         throw 'The published MCP server is missing.'
     }
     if ($SelfContained -and !(Test-Path -LiteralPath (Join-Path $mcp $runtimeLibrary) -PathType Leaf)) {
@@ -92,8 +92,8 @@ $manifest = [ordered]@{
     version = $Version
     selfContained = [bool]$SelfContained
     executable = [IO.Path]::GetRelativePath($package, (Join-Path $app $executable))
-    metadataKey = 'x-merpeeps'
-    editorOverride = 'MERPEEPS_APP'
+    metadataKey = 'x-merpie'
+    editorOverride = 'MERPIE_APP'
     files = @(Get-ChildItem -LiteralPath $package -File -Recurse | ForEach-Object {
         [ordered]@{
             path = [IO.Path]::GetRelativePath($package, $_.FullName)
@@ -116,7 +116,7 @@ if ($RuntimeIdentifier -eq 'win-x64') {
                 -bor [IO.UnixFileMode]::GroupRead -bor [IO.UnixFileMode]::OtherRead
             if ($file.FullName -eq (Join-Path $app $executable) -or
                 $file.FullName -eq (Join-Path $package 'merpie') -or
-                $file.Name -eq 'Merpeeps.Mcp') {
+                $file.Name -eq 'Merpie.Mcp') {
                 $entry.Mode = $entry.Mode -bor [IO.UnixFileMode]::UserExecute `
                     -bor [IO.UnixFileMode]::GroupExecute -bor [IO.UnixFileMode]::OtherExecute
             }

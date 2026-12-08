@@ -6,8 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Merpeeps.Core" Version="$(CorePackageVersion)" />
-    <PackageReference Include="Merpeeps.Render" Version="$(RenderPackageVersion)" />
-    <PackageReference Include="Merpeeps.Scene" Version="$(ScenePackageVersion)" />
+    <PackageReference Include="Merpie.Core" Version="$(CorePackageVersion)" />
+    <PackageReference Include="Merpie.Render" Version="$(RenderPackageVersion)" />
+    <PackageReference Include="Merpie.Scene" Version="$(ScenePackageVersion)" />
   </ItemGroup>
 </Project>

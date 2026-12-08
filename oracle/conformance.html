@@ -5,7 +5,7 @@
 </script>
 <script type="module">
 import mermaid from './node_modules/mermaid/dist/mermaid.esm.mjs?c=1';
-import { parse, serialise, inject, bodyOf, split } from './merpeeps.mjs?c=1';
+import { parse, serialise, inject, bodyOf, split } from './merpie.mjs?c=1';
 
 const samples = await (await fetch('./samples.json?c=1')).json();
 const { version } = await (await fetch('./node_modules/mermaid/package.json')).json();
@@ -25,7 +25,7 @@ const PATCH = {
   futureUnknownKey: { nested: 'PRESERVEME' },
 };
 const LEAK_TOKENS = ['4242', '8484', 'abcdef', 'fedcba', 'ZZTOP', 'PRESERVEME',
-                     'x-merpeeps', 'merpeeps1', 'futureUnknownKey', 'NodeJS', 'platform'];
+                     'x-merpie', 'merpie1', 'futureUnknownKey', 'NodeJS', 'platform'];
 
 // A "leak" means a user could SEE our metadata. Path geometry contains
 // arbitrary floats that coincidentally collide with numeric tokens, so we

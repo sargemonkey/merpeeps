@@ -30,7 +30,7 @@ body:
     attributes:
       label: Does this change the file format?
       description: >
-        Anything stored in the `x-merpeeps` block affects every reader of it, not
+        Anything stored in the `x-merpie` block affects every reader of it, not
         just this editor — see SPEC.md.
       options:
         - label: This would need a change to the stored format

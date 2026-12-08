@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Merpie.Core</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+  </PropertyGroup>
+
+  <!-- NuGet metadata. -->
+  <PropertyGroup>
+    <PackageId>Merpie.Core</PackageId>
+    <Version>0.2.0-preview.2</Version>
+    <Authors>Merpie contributors</Authors>
+    <Description>Typed parsing, reversible editing, native layout and SVG for 33 Mermaid diagram families, with compatible in-file layout and styling metadata. Shared engine for Merpie.</Description>
+    <PackageTags>mermaid;diagram;layout;graph;flowchart;frontmatter;merpie</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/sargeMonkey/merpeeps</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/sargeMonkey/merpeeps</PackageProjectUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Keep the XML doc file so documented members give consumers IntelliSense,
+         but do not demand a <summary> on every property. The types that need
+         explanation have it; adding "Gets or sets X" to 348 members would be
+         noise, not documentation. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="16.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="PACKAGE.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+  <!-- The four built-in collections are ordinary packs, embedded rather than
+       installed, so they exercise the same loader a third-party pack does. A
+       pack format only used by other people is one nobody notices is broken. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Packs\*.merpie-pack.yml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Merpie.Core.Tests" />
+  </ItemGroup>
+</Project>

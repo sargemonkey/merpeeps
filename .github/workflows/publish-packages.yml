@@ -1,0 +1,202 @@
+name: Publish Merpie packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (defaults to deployment/release.json tag)
+        required: false
+        type: string
+      targets:
+        description: Package registries to publish
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - nuget
+          - npm
+      dry_run:
+        description: Validate and pack without pushing to NuGet.org or npmjs.org
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merpie-publish-packages-${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Validate and pack NuGet & npm artifacts
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      npm_version: ${{ steps.meta.outputs.npm_version }}
+      npm_dist_tag: ${{ steps.meta.outputs.npm_dist_tag }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name || github.ref }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate release metadata and versions
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $requestedTag = if ($env:INPUT_TAG) { $env:INPUT_TAG } elseif ($env:EVENT_TAG) { $env:EVENT_TAG } else { '' }
+          $info = if ($requestedTag) { ./scripts/get-release-info.ps1 -Tag $requestedTag } else { ./scripts/get-release-info.ps1 }
+          $distTag = if ($info.npm.Contains('-')) { 'next' } else { 'latest' }
+          "tag=$($info.tag)" >> $env:GITHUB_OUTPUT
+          "npm_version=$($info.npm)" >> $env:GITHUB_OUTPUT
+          "npm_dist_tag=$distTag" >> $env:GITHUB_OUTPUT
+          Write-Host "Validated tag $($info.tag) (Core $($info.core), Render $($info.render), Scene $($info.scene), npm $($info.npm) [$distTag])"
+
+      - name: Run source and headless UI test suites
+        run: ./scripts/test-release-source.ps1
+
+      - name: Pack NuGet libraries and symbols
+        run: |
+          foreach ($project in 'Core', 'Render', 'Scene') {
+            dotnet pack "src/Merpie.$project" -c Release --no-build -o artifacts/nuget
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      - name: Verify packed NuGet consumers across all 33 families and 48 dialects
+        run: ./scripts/test-package-consumer.ps1 -PackageDirectory artifacts/nuget -WorkDirectory artifacts/packed-consumer
+
+      - name: Test and verify npm tarball consumer
+        run: |
+          npm ci --prefix packages/merpie-mermaid-layout --no-audit --no-fund
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm test --prefix packages/merpie-mermaid-layout
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node oracle/package-consumer-test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-nuget-packages
+          path: |
+            artifacts/nuget/*.nupkg
+            artifacts/nuget/*.snupkg
+          if-no-files-found: error
+
+  publish-nuget:
+    name: Publish Merpie NuGet packages to NuGet.org
+    needs: [verify]
+    if: ${{ (inputs.targets || 'all') != 'npm' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-nuget-packages
+          path: artifacts/nuget
+
+      - name: Exchange OIDC token via NuGet Trusted Publishing
+        id: nuget-oidc
+        if: ${{ inputs.dry_run != true && vars.NUGET_USER != '' }}
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push NuGet packages (or report dry-run)
+        shell: pwsh
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          OIDC_API_KEY: ${{ steps.nuget-oidc.outputs.NUGET_API_KEY }}
+          FALLBACK_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          $packages = @(Get-ChildItem artifacts/nuget/*.nupkg | Sort-Object Name)
+          if ($packages.Count -eq 0) { throw 'No .nupkg files found to publish.' }
+          Write-Host "Packages ready: $($packages.Name -join ', ')"
+          if ($env:DRY_RUN -eq 'true') {
+            Write-Host 'Dry run enabled; skipping dotnet nuget push.'
+            exit 0
+          }
+          $apiKey = if ($env:OIDC_API_KEY) { $env:OIDC_API_KEY } else { $env:FALLBACK_API_KEY }
+          if (-not $apiKey) {
+            throw 'Missing NuGet credentials. Configure NuGet Trusted Publishing (repository variable NUGET_USER + policy on nuget.org) or set secret NUGET_API_KEY.'
+          }
+          foreach ($pkg in $packages) {
+            dotnet nuget push $pkg.FullName --api-key $apiKey --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+  publish-npm:
+    name: Publish merpie-mermaid-layout to npmjs.org
+    needs: [verify]
+    if: ${{ (inputs.targets || 'all') != 'nuget' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        run: npm install -g npm@latest --no-audit --no-fund
+
+      - name: Install and test package
+        working-directory: packages/merpie-mermaid-layout
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Publish to npmjs.org (OIDC Trusted Publishing or NPM_TOKEN fallback)
+        shell: pwsh
+        working-directory: packages/merpie-mermaid-layout
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          DIST_TAG: ${{ needs.verify.outputs.npm_dist_tag }}
+          FALLBACK_NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if ($env:DRY_RUN -eq 'true') {
+            npm publish --dry-run --tag $env:DIST_TAG --access public
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            exit 0
+          }
+          $npmrc = Join-Path $HOME '.npmrc'
+          try {
+            if ($env:FALLBACK_NPM_TOKEN) {
+              Write-Host 'Authenticating to npmjs.org using NPM_TOKEN secret fallback with provenance.'
+              [IO.File]::WriteAllText($npmrc, "//registry.npmjs.org/:_authToken=$($env:FALLBACK_NPM_TOKEN)`n", [Text.UTF8Encoding]::new($false))
+            } else {
+              Write-Host 'Authenticating to npmjs.org using passwordless OIDC Trusted Publishing with provenance.'
+              if (Test-Path -LiteralPath $npmrc) { Remove-Item -LiteralPath $npmrc -Force }
+            }
+            npm publish --provenance --tag $env:DIST_TAG --access public --registry https://registry.npmjs.org/
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally {
+            if (Test-Path -LiteralPath $npmrc) { Remove-Item -LiteralPath $npmrc -Force }
+          }

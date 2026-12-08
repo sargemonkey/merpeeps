@@ -5,7 +5,7 @@
  *
  * Round one found that `shape: image` is not a shape name — mermaid derives
  * `imageSquare` from a node having an `img` property. It also found that an
- * `<img>` inside a label renders. Both matter for `merpeeps bake`, but only if
+ * `<img>` inside a label renders. Both matter for `merpie bake`, but only if
  * they survive the settings a cautious host actually uses: GitHub and friends
  * sanitise aggressively, and a capability that evaporates under
  * `securityLevel: 'strict'` or `htmlLabels: false` is not one a portable file
@@ -32,7 +32,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
 await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });

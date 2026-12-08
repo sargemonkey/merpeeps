@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Merpie.App/Merpie.App.csproj" />
+    <Project Path="src/Merpie.CanvasSpike/Merpie.CanvasSpike.csproj" />
+    <Project Path="src/Merpie.Cli/Merpie.Cli.csproj" />
+    <Project Path="src/Merpie.Core/Merpie.Core.csproj" />
+    <Project Path="src/Merpie.Render/Merpie.Render.csproj" />
+    <Project Path="src/Merpie.Mcp/Merpie.Mcp.csproj" />
+    <Project Path="src/Merpie.Scene/Merpie.Scene.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Merpie.App.Tests/Merpie.App.Tests.csproj" />
+    <Project Path="tests/Merpie.Core.Tests/Merpie.Core.Tests.csproj" />
+    <Project Path="tests/Merpie.Scene.Tests/Merpie.Scene.Tests.csproj" />
+  </Folder>
+</Solution>

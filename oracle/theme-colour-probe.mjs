@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const repo = resolve(import.meta.dirname, '..');
-const cli = join(repo, 'src', 'Merpeeps.Cli', 'bin', 'Release', 'net10.0', 'merpeeps.dll');
+const cli = join(repo, 'src', 'Merpie.Cli', 'bin', 'Release', 'net10.0', 'merpie.dll');
 if (!existsSync(cli)) { console.error(`FAIL: CLI not built at ${cli}`); process.exit(1); }
 
 const THEMES = [
@@ -28,11 +28,11 @@ const THEMES = [
   'neo', 'neo-dark', 'redux', 'redux-dark', 'redux-color', 'redux-dark-color',
   'mc', 'mermaid-chart',
 ];
-const work = mkdtempSync(join(tmpdir(), 'merpeeps-theme-'));
+const work = mkdtempSync(join(tmpdir(), 'merpie-theme-'));
 
 const { chromium } = await import('playwright');
 const browser = await chromium
-  .launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
+  .launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' })
   .catch(() => chromium.launch());
 
 const found = {};
@@ -47,7 +47,7 @@ for (const theme of THEMES) {
 
   const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
   await page.goto(`file://${out.replace(/\\/g, '/')}`, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.merpeepsRendered === true, { timeout: 60_000 })
+  await page.waitForFunction(() => window.merpieRendered === true, { timeout: 60_000 })
     .catch(() => {});
 
   found[theme] = await page.evaluate(() => {
@@ -106,7 +106,7 @@ console.log('\nnot supported by this mermaid build:', unsupported.join(', ') || 
 // pane was built to rule out. Cheaper to fail here.
 // ---------------------------------------------------------------------------
 const palette = readFileSync(
-  join(repo, 'src', 'Merpeeps.App', 'DiagramPalette.cs'), 'utf8');
+  join(repo, 'src', 'Merpie.App', 'DiagramPalette.cs'), 'utf8');
 
 const declared = {};
 for (const m of palette.matchAll(

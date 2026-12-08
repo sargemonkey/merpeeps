@@ -5,14 +5,14 @@ import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { inject, parse } from 'merpeeps-mermaid-layout';
+import { inject, parse } from 'merpie-mermaid-layout';
 
 const repo = resolve(import.meta.dirname, '..');
-const cli = process.env.MERPEEPS_TEST_CLI ?? join(repo, 'src', 'Merpeeps.Cli', 'bin', 'Release', 'net10.0', 'merpeeps.dll');
+const cli = process.env.MERPIE_TEST_CLI ?? join(repo, 'src', 'Merpie.Cli', 'bin', 'Release', 'net10.0', 'merpie.dll');
 assert.ok(existsSync(cli), 'Build the CLI before running theme/export acceptance.');
 const work = mkdtempSync(join(tmpdir(), 'merpie-theme-export-'));
 const run = (...args) => execFileSync('dotnet', [cli, ...args], { stdio: ['ignore', 'ignore', 'pipe'] });
-const browser = await chromium.launch(process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' });
+const browser = await chromium.launch(process.env.MERPIE_ORACLE_CHANNEL === 'bundled' ? {} : { channel: 'chrome' });
 const errors = [], network = [];
 const page = await browser.newPage({ viewport: { width: 1800, height: 1200 } });
 page.on('pageerror', error => errors.push(error.message));
@@ -26,8 +26,8 @@ async function preview(file, dark, transparent) {
   const html = join(work, 'preview.html');
   run('preview', file, '--out', html, ...(dark ? ['--dark'] : []), ...(transparent ? ['--transparent'] : []));
   await page.goto(pathToFileURL(html).href);
-  await page.waitForFunction(() => window.merpeepsRendered === true, { timeout: 60000 });
-  assert.equal(await page.evaluate(() => window.merpeepsError ?? null), null);
+  await page.waitForFunction(() => window.merpieRendered === true, { timeout: 60000 });
+  assert.equal(await page.evaluate(() => window.merpieError ?? null), null);
 }
 
 async function alphaFromPng(png) {
@@ -47,7 +47,7 @@ try {
   const seed = join(work, 'seed.mmd');
   writeFileSync(seed, '---\ntitle: Theme acceptance\n---\nflowchart LR\nsubgraph Outer[Outer]\nsubgraph Inner[Inner]\nA[Alpha] -->|Reads| B[Beta]\nend\nend\nB -.->|Returns| C[Gamma]\n');
   await preview(seed, false, false);
-  const geometry = JSON.parse(await page.evaluate(() => window.merpeepsHarvestGeometry()));
+  const geometry = JSON.parse(await page.evaluate(() => window.merpieHarvestGeometry()));
   geometry.groups.Outer.fill = '#FFFFFF';
   geometry.groups.Inner.fill = '#00000010';
   const styles = { A: { fill: '#FFFFFF80' }, B: { fill: '#EFF6FF' }, C: { fill: '#222222', text: '#FAFAFA' } };
@@ -89,7 +89,7 @@ try {
         }).sort((a, b) => b.bounds.width * b.bounds.height - a.bounds.width * a.bounds.height);
         const surfaceAt = (x, y) => groups.filter(({ bounds: r }) =>
           x >= r.x && y >= r.y && x <= r.x + r.width && y <= r.y + r.height)
-          .reduce((surface, group) => composite(group.fill, surface), rgba(window.merpeepsCanvasColor));
+          .reduce((surface, group) => composite(group.fill, surface), rgba(window.merpieCanvasColor));
         const inherited = [...Object.values(snapshot.groups).map(g => g.label), ...Object.values(snapshot.edges).map(e => e.label), snapshot.caption?.label]
           .filter(Boolean).flatMap(label => label.lines.map(line => ({ text: line.text, background: label.background })));
         const ratios = [];
@@ -103,7 +103,7 @@ try {
         }
         for (const [id, node] of Object.entries(snapshot.nodes)) {
           const group = [...svg.querySelectorAll('g.node')].find(g =>
-            g.id.replace(/^merpeeps-preview-flowchart-/, '').replace(/-\d+$/, '') === id);
+            g.id.replace(/^merpie-preview-flowchart-/, '').replace(/-\d+$/, '') === id);
           if (!group) throw new Error('Missing node: ' + id);
           const fill = rgba(getComputedStyle(group.querySelector('rect, circle, ellipse, polygon, path')).fill);
           for (const line of node.label?.lines ?? []) {
@@ -140,7 +140,7 @@ try {
       }, { snapshot, styles: metadata.style?.nodes ?? {} });
       assert.ok(contrast.labels > 0 && contrast.minimum >= 4.5, JSON.stringify({ file: basename(file), dark, contrast }));
       assert.equal(contrast.edges, Object.keys(snapshot.edges).length, 'Halos must not duplicate semantic routes.');
-      const harvested = JSON.parse(await page.evaluate(() => window.merpeepsHarvestGeometry()));
+      const harvested = JSON.parse(await page.evaluate(() => window.merpieHarvestGeometry()));
       assert.equal(Object.keys(harvested.edges).length, Object.keys(snapshot.edges).length);
       for (const [id, node] of Object.entries(snapshot.nodes)) {
         const position = metadata.layout.nodes[id] ?? node;

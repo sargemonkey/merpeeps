@@ -11,14 +11,13 @@ Mermaid has no coordinate system — you describe a graph and the renderer decid
 where the boxes go. Merpie lets you place them yourself and stores those
 positions, plus colours and icons, inside the same `.mmd` file under a key stock
 renderers ignore. So the file still renders correctly on GitHub with nothing
-installed; it just renders *your* arrangement anywhere Merpeeps's layout plugin is
+installed; it just renders *your* arrangement anywhere Merpie's layout plugin is
 present.
 
-Merpie is the desktop product name. Its shared format/libraries and existing
-CLI/MCP commands retain their Merpeeps IDs: `x-merpeeps` metadata, the `merpeeps`
-CLI, `MERPEEPS_APP`, and `Merpeeps.Core/Scene/Render` packages. Existing `.mmd`
-files do not need migration. The GUI executable is `Merpie.App`, with `.exe` on
-Windows; the source project remains `src/Merpeeps.App`.
+Merpie is the desktop visual editor; the `Merpie.Core`, `Merpie.Render` and
+`Merpie.Scene` libraries, `merpie-mermaid-layout` npm companion, `merpie` CLI,
+MCP server and `x-merpie` metadata share the same format. The GUI executable is
+`Merpie.App` (`.exe` on Windows), built from `src/Merpie.App`.
 
 ![Merpie's diagram gallery](merpie-gallery.png)
 
@@ -29,9 +28,9 @@ Windows; the source project remains `src/Merpeeps.App`.
 You need the **.NET 10 SDK**. Nothing else is required for the editor.
 
 ```bash
-git clone https://github.com/sargeMonkey/merpeeps.git
-cd merpeeps
-dotnet run --project src/Merpeeps.App -- docs/styled-sample.mmd
+git clone https://github.com/sargeMonkey/merpeeps.git merpie
+cd merpie
+dotnet run --project src/Merpie.App -- docs/styled-sample.mmd
 ```
 
 That opens the sample shipped with the repo. Omitting the filename opens the
@@ -48,7 +47,7 @@ provides alternate directives without making them look like separate products.
 To build a standalone binary instead:
 
 ```bash
-dotnet publish src/Merpeeps.App -c Release -r win-x64    # or linux-x64, osx-arm64
+dotnet publish src/Merpie.App -c Release -r win-x64    # or linux-x64, osx-arm64
 ```
 
 CI already builds these for Windows, Linux and macOS on every push, so if you
@@ -65,14 +64,14 @@ variant without changing diagram contents.
 Publish, then package the existing output (PowerShell 7.3+ on any CI platform):
 
 ```powershell
-dotnet publish src\Merpeeps.App -c Release -r win-x64 --self-contained true -o out\app
+dotnet publish src\Merpie.App -c Release -r win-x64 --self-contained true -o out\app
 .\scripts\package-desktop.ps1 -AppPublishPath out\app -RuntimeIdentifier win-x64 -OutputDirectory artifacts\desktop -Version 0.1.0-preview.2 -SelfContained
 .\scripts\test-desktop-package.ps1 -PackagePath artifacts\desktop\merpie-0.1.0-preview.2-win-x64 -ArchivePath artifacts\desktop\merpie-0.1.0-preview.2-win-x64.zip
 ```
 
 Use `linux-x64`, `osx-x64` or `osx-arm64` for the other CI targets. Self-contained
 packages bundle .NET but still require native OS libraries. The optional
-`-McpPublishPath` includes the published, unchanged `Merpeeps.Mcp` server.
+`-McpPublishPath` includes the published, unchanged `Merpie.Mcp` server.
 Windows is a ZIP with `app\Merpie.App.exe`; Linux is a tarball with the `merpie`
 launcher, `Merpie.desktop` and `icons\merpie.png`; macOS is a tarball containing
 `Merpie.app` with its executable, Info.plist and ICNS icon. Packaging sets
@@ -81,15 +80,15 @@ All packages include a hashed release
 manifest and portable-use instructions.
 
 Packaging never changes an installed app, PATH, shortcuts or file associations.
-Existing `MERPEEPS_APP` overrides still work, including an explicit legacy
-`Merpeeps.App` executable; a directory now prefers `Merpie.App` when both exist.
+Existing `MERPIE_APP` overrides still work, including an explicit legacy
+`Merpie.App` executable; a directory now prefers `Merpie.App` when both exist.
 Portable MCP packages resolve their sibling `app` or macOS bundle automatically.
 Unsigned packages are not Windows signed or macOS notarized; native platform
 launch acceptance remains a separate deployment check.
 
 The pale rounded app-icon backplate is intentional; only its exterior is
 transparent. The mascot is fully background-transparent. Approved vector masters
-and raster/platform variants are in `src\Merpeeps.App\Assets\Brand` and copied
+and raster/platform variants are in `src\Merpie.App\Assets\Brand` and copied
 into release output. Do not recolor the locked artwork with diagram colors.
 
 **Optional.** The editor has a "Real mermaid" pane that renders your diagram with
@@ -175,7 +174,7 @@ Two independent things:
 
 ```yaml
 ---
-x-merpeeps:              # ← Merpeeps's block. Stock renderers never see this.
+x-merpie:              # ← Merpie's block. Stock renderers never see this.
   spec: 1
   layout:
     nodes:
@@ -191,16 +190,16 @@ flowchart TD           # ← Your diagram, untouched.
     web[Web Client] --> gw{{API Gateway}}
 ```
 
-**The `x-merpeeps` block is invisible to mermaid.** Mermaid's frontmatter parser
+**The `x-merpie` block is invisible to mermaid.** Mermaid's frontmatter parser
 reads only `displayMode`, `title` and `config`; everything else is discarded
 before its parser runs. That is not an accident we are relying on — it is
 verified against real mermaid.js across 30 diagram types on every commit.
 
-**Edits are surgical.** Renaming one node changes one line. Merpeeps does not
+**Edits are surgical.** Renaming one node changes one line. Merpie does not
 regenerate your file, so your comments, spacing and formatting survive, and a
 diff shows what you actually did.
 
-**Anything Merpeeps doesn't understand is preserved.** Other tools' frontmatter
+**Anything Merpie doesn't understand is preserved.** Other tools' frontmatter
 keys survive a round trip untouched.
 
 ---
@@ -315,7 +314,7 @@ The two most-requested things in mermaid that its own syntax cannot express:
 Verified against the GitHub API on 2026-08-25; counts are 👍 reactions on open
 issues, ranked across all 1,456 open issues.
 
-Merpeeps can deliver both **today**, precisely because it is an optional metadata
+Merpie can deliver both **today**, precisely because it is an optional metadata
 layer: the editor draws icons, fills, outlines and dashes, while a stock
 renderer ignores the block and still draws a correct plain diagram. There is a
 test asserting the body is byte-identical after heavy styling, and the oracle
@@ -331,8 +330,8 @@ or a C4 diagram, not just flowcharts.
 
 ### The plain / styled toggle
 
-The toolbar toggle (and **View → Show Merpeeps styling**) switches between what
-Merpeeps draws and what a stock renderer draws. It is a *view*, not an edit — the
+The toolbar toggle (and **View → Show Merpie styling**) switches between what
+Merpie draws and what a stock renderer draws. It is a *view*, not an edit — the
 document is untouched either way, and there is a test asserting the serialised
 bytes are identical across a toggle.
 
@@ -340,7 +339,7 @@ With styling off, every fill, outline, dash and icon disappears. Two things stay
 and both are deliberate:
 
 - **Shapes stay.** A hexagon, cylinder or subroutine box comes from the mermaid
-  body — `gw{{API Gateway}}`, `inv[(Inventory DB)]` — not from the Merpeeps block.
+  body — `gw{{API Gateway}}`, `inv[(Inventory DB)]` — not from the Merpie block.
   A stock renderer draws those too, so hiding them would misrepresent the plain
   view rather than reveal it.
 - **Node width stays.** A node carrying an icon reserves gutter for it, and that
@@ -444,7 +443,7 @@ an unregistered icon pack: the node renders as an ordinary box.
 The absence is reported rather than left mysterious:
 
 ```
-$ merpeeps validate architecture.mmd
+$ merpie validate architecture.mmd
 PASS  architecture.mmd  body=True idempotent=True roundTrip=True
       icon packs referenced: aws (icons render as plain shapes without them)
 ```
@@ -458,7 +457,7 @@ for the reader's missing tooling.
 This is the part worth understanding before you commit a diagram somewhere.
 
 **A stock renderer draws your diagram, but not your arrangement.** GitHub,
-GitLab and Notion run plain mermaid: they read the body, ignore `x-merpeeps`, and
+GitLab and Notion run plain mermaid: they read the body, ignore `x-merpie`, and
 compute their own layout. The diagram is correct. It just isn't the picture you
 made.
 
@@ -467,68 +466,102 @@ Three ways to deal with that, in descending order of fidelity:
 | | What you get | Cost |
 |---|---|---|
 | **Export SVG**<br>`File → Export as SVG…` | Exactly what you see, icons and all | A picture, not a diagram — no longer editable as text |
-| **Bake**<br>`File → Export with styling baked in…`<br>or `merpeeps bake` | Colours survive as native `style` statements, so they show up on GitHub with no plugin | Positions and icons have no equivalent in mermaid syntax and are dropped — it tells you exactly which ones rather than dropping them quietly |
-| **Export plain mermaid**<br>`File → Export plain mermaid…` | The bare diagram, no Merpeeps block at all | **Your colours and icons are gone too.** This is for handing someone a clean file, not for preserving your work — use bake if you want the colours |
+| **Bake**<br>`File → Export with styling baked in…`<br>or `merpie bake` | Colours survive as native `style` statements, so they show up on GitHub with no plugin | Positions and icons have no equivalent in mermaid syntax and are dropped — it tells you exactly which ones rather than dropping them quietly |
+| **Export plain mermaid**<br>`File → Export plain mermaid…` | The bare diagram, no Merpie block at all | **Your colours and icons are gone too.** This is for handing someone a clean file, not for preserving your work — use bake if you want the colours |
 
 If you control the page, none of that is necessary — register the plugin and the
 real thing works:
 
 ```js
 import mermaid from 'mermaid';
-import merpeepsLayout from 'merpeeps-mermaid-layout/mermaid';
+import merpieLayout from 'merpie-mermaid-layout/mermaid';
 
-mermaid.registerLayoutLoaders(merpeepsLayout);
+mermaid.registerLayoutLoaders(merpieLayout);
 mermaid.initialize({ startOnLoad: true });
 ```
 
-Diagrams with an `x-merpeeps` block now draw at their stored positions. Diagrams
+Diagrams with an `x-merpie` block now draw at their stored positions. Diagrams
 without one are unaffected.
 
 ---
 
+## Exporting an editable PowerPoint slide
+
+**File > Export editable PowerPoint slide...** writes one 16:9 slide containing
+native PowerPoint shapes, editable text, nested groups and endpoint-linked
+connectors across all 33 supported diagram families. It does not insert SVG/PNG images.
+Structured diagrams, timelines, charts and cards are drawing geometry and editable text, not native Office tables or Excel charts.
+
+```text
+merpie pptx diagram.mmd --out diagram.pptx
+merpie pptx diagram.mmd --theme default --out diagram.pptx
+```
+
+The MCP equivalent is `merpie_pptx(path, outPath, theme)`. PowerPoint is not
+required to generate the file. The complete diagram is grouped for moving or
+copying; select within groups or ungroup in PowerPoint for individual editing.
+Simple, contained node labels are placed in their filled shapes; complex cards
+and other labels can remain separate editable text boxes within their groups.
+
+Manual routes use linked straight/bent connector presets when their saved
+geometry can be represented within 0.01 output pixel. Other routes, including
+diagonal approaches or more complex polylines, stay exact native editable
+freeforms. These are not pictures, but their endpoints do not auto-follow moved
+nodes; export warnings identify each such route. No diagonal is silently
+squared and no arbitrary custom path is emitted as a PowerPoint connector.
+
+Source, geometry and Undo history are unchanged. Output fits the diagram onto
+one slide without enlarging it and reports strong downscaling. This is not a
+batch-deck builder, an append-to-existing-presentation operation, an automatic
+multi-slide tiler, or a Mermaid round-trip converter. Unsupported families or
+graphics are rejected before output is written, not rasterized.
+
+Fonts, routing after object movement and other viewers can differ. Copying into
+Word depends on the paste option and Word client: it is not a guarantee that
+native editability or light/dark-page contrast survives. Word's separate
+dark-page limitation below is not universally repaired by PowerPoint export.
+
 ## Exporting an editable Word document
 
 **File > Export editable Word document...** writes a `.docx` containing native
-Word shapes, text boxes, groups and endpoint-linked connectors for Flowchart,
-State, Class and ER. Class/ER rows remain editable text and drawing geometry,
-not Word tables. Unsupported families or graphics are rejected without an
-image replacement. The menu is disabled for unsupported families.
+Word shapes, text boxes, groups and endpoint-linked connectors across all 33
+supported diagram families. Structured cards, timelines and charts remain editable text and drawing geometry,
+not Word tables or embedded charts. Unknown diagram directives or unsupported graphics are rejected without an
+image replacement.
 
 ```text
-merpeeps docx diagram.mmd --out diagram.docx
-merpeeps docx diagram.mmd --theme default --out diagram.docx
+merpie docx diagram.mmd --out diagram.docx
+merpie docx diagram.mmd --theme default --out diagram.docx
 ```
 
-The MCP equivalent is `merpeeps_docx(path, outPath, theme)`. Source files and
+The MCP equivalent is `merpie_docx(path, outPath, theme)`. Source files and
 saved geometry are unchanged. Word does not need to be installed to generate
 the document. The exporter has no production Office dependency and does not
 embed PNG/SVG media or hidden Mermaid source.
 
 The diagram is fitted to one page; large diagrams can produce a readability
-warning. Word fonts, text layout and connector behavior can differ from the
-native editor. Word edits are local to the exported document and do not
-round-trip into `.mmd`. Use a modern Word client; other DOCX viewers and older
-versions require separate compatibility checks. Word's dark-page display can
-remap ink in separate transparent label boxes while leaving fixed pastel fills
-unchanged. This known limitation can make labels unreadable in dark-page view;
-inspect the light-page appearance. Cross-mode contrast is not yet validated.
+warning. Contained node labels share their filled native Word shapes and
+standalone labels carry their composited backing surface fill so Word dark-page
+display keeps neutral ink legible while preserving explicit chromatic text
+colors. Word fonts, text layout and connector behavior can still differ from the
+native editor, and Word edits do not round-trip into `.mmd`.
 
 ## Exporting a picture
 
-**File → Export as SVG** writes a standalone SVG, and `merpeeps svg <file>` does
+**File → Export as SVG** writes a standalone SVG, and `merpie svg <file>` does
 the same headless:
 
 ```
-merpeeps svg diagram.mmd --out diagram.svg
-merpeeps svg diagram.mmd --theme dark      # override the file's theme
-merpeeps svg diagram.mmd --theme dark --transparent --out diagram.svg
-merpeeps preview diagram.mmd --dark --transparent --out diagram.html
+merpie svg diagram.mmd --out diagram.svg
+merpie svg diagram.mmd --theme dark      # override the file's theme
+merpie svg diagram.mmd --theme dark --transparent --out diagram.svg
+merpie preview diagram.mmd --dark --transparent --out diagram.html
 ```
 
 **File > SVG export options** selects document, light or dark appearance and a
 separate **Transparent canvas** option. Defaults remain document appearance with
 a filled canvas. These choices do not edit source, positions or Undo history.
-The MCP `merpeeps_svg` tool has equivalent `theme` and `transparentBackground`
+The MCP `merpie_svg` tool has equivalent `theme` and `transparentBackground`
 arguments.
 
 Transparency removes the generated outer canvas, not intentional node/group
@@ -539,12 +572,12 @@ even when their chosen contrast is low. Static SVG (or a rasterization of it)
 does not automatically recolor when a host switches theme; choose an appearance
 matching the intended destination. There is no new product PNG exporter.
 
-It draws **what the editor shows** — the stored positions, the Merpeeps styling
+It draws **what the editor shows** — the stored positions, the Merpie styling
 and the icons — not what stock mermaid would draw. That is deliberate: styling
 and artwork are precisely what mermaid cannot express, so exporting its version
 would hand you a picture missing the parts you came here to add. If you want a
 still-editable file that renders with the styling *anywhere*, that is bake —
-**File → Export with styling baked in…**, or `merpeeps bake`.
+**File → Export with styling baked in…**, or `merpie bake`.
 
 The three exports are easy to confuse and produce very different files, so the
 menu says which is which:
@@ -552,7 +585,7 @@ menu says which is which:
 | | Keeps | Loses |
 |---|---|---|
 | Export with styling baked in… | Colours, as native `style` | Positions, icons |
-| Export plain mermaid… | The diagram | Colours, positions, icons — everything in the Merpeeps block |
+| Export plain mermaid… | The diagram | Colours, positions, icons — everything in the Merpie block |
 | Export as SVG… | Everything, exactly as drawn | Being a diagram at all — it is a picture |
 
 Bake was command-line only for a long time, which made the export most people
@@ -571,14 +604,14 @@ Two things it gets right that are easy to get wrong, both pinned by tests:
 - **Edges stop at the node outline.** Nodes are drawn after edges, so an
   arrowhead aimed at a centre disappears underneath the node it points to.
 
-The built-in icons live in `Merpeeps.Core` as geometry rather than draw calls
+The built-in icons live in `Merpie.Core` as geometry rather than draw calls
 (`IconGeometry`), so the canvas and the exporter render from one definition.
 They used to be Avalonia draw calls inside the editor, which would have left the
 exporter either silently icon-less or carrying a second copy free to drift.
 
 ## Other diagram types
 
-All 30 renderable mermaid types already **round-trip** through Merpeeps and can carry
+All 30 renderable mermaid types already **round-trip** through Merpie and can carry
 positions, styling and icons.
 
 *Structural* editing — creating, connecting and renaming nodes — is available
@@ -591,7 +624,7 @@ layer scales; per-type editors do not.
 
 The state adapter exists to prove the cost. It is one file — a parser, a writer,
 and two statement renderers — and it reuses the entire canvas, command layer,
-undo stack, MCP surface and Merpeeps carrier unchanged. The remaining graph-family
+undo stack, MCP surface and Merpie carrier unchanged. The remaining graph-family
 types (class, ER, C4, architecture) share the same node/edge model and cost the
 same. Non-graph types (gantt, pie, timeline) have genuinely different editing
 models and are a separate question.
@@ -619,7 +652,7 @@ node carrying `style a fill:#FF0000` is red.
 So picking a theme on a fully-coloured diagram appears to do nothing. It isn't
 broken — your colours are overriding it. The editor pops up an explanation the
 first time this happens, naming how many nodes are involved. Turn off the
-**Merpeeps styling** toggle and the theme takes over everywhere; turn it back on
+**Merpie styling** toggle and the theme takes over everywhere; turn it back on
 and your colours return. Nothing is deleted either way.
 
 ---
@@ -676,10 +709,10 @@ preserve a rendered Flowchart's node dimensions, wrapped label placement, group
 frames and connector composition, use:
 
 ```powershell
-merpeeps adopt original.mmd --geometry rendered-geometry.json --out editable.mmd
+merpie adopt original.mmd --geometry rendered-geometry.json --out editable.mmd
 ```
 
-The offline preview exposes `await window.merpeepsHarvestGeometry()` to capture
+The offline preview exposes `await window.merpieHarvestGeometry()` to capture
 the currently rendered SVG in diagram units, without recomputing its layout.
 Geometry must cover every node (including legend items) and match the source
 identities, content and group memberships. The command refuses stale/incomplete
@@ -690,7 +723,7 @@ The Core equivalent is `RenderedGraphGeometry.Parse(json)` followed by
 `AdoptRenderedGeometryCommand`, which supports the normal `EditHistory` Undo/Redo
 contract. Dimensions and reference geometry persist in the `.mmd`, while the
 diagram body remains byte-identical. Native selection/hit testing, native SVG
-export and the Merpeeps-enhanced preview honor the saved geometry.
+export and the Merpie-enhanced preview honor the saved geometry.
 
 Stored node sizes are no longer replaced by text measurement on native load.
 Polyline `layout.edges` waypoints are rendered and selectable. A whole-group
@@ -706,34 +739,34 @@ spacing); SVG coordinates round to two decimals. Font rasterization, arrowheads,
 cylinder/rounded-corner details and viewer scaling can differ. HTML-only aside
 footnotes/links are not silently invented as diagram elements.
 
-`merpeeps` does everything the editor does to a file, without a window. Useful in
+`merpie` does everything the editor does to a file, without a window. Useful in
 CI, hooks and scripts.
 
 ```
 inspect
-  merpeeps read <file>                 print the Merpeeps block as JSON
-  merpeeps capabilities <file>         native editing/layout/SVG support as JSON
-  merpeeps describe <file>             structure as JSON, without the body
-  merpeeps describe <file> --positions   ... including stored coordinates
-  merpeeps validate <file>...          check metadata invariants (not Mermaid syntax)
+  merpie read <file>                 print the Merpie block as JSON
+  merpie capabilities <file>         native editing/layout/SVG support as JSON
+  merpie describe <file>             structure as JSON, without the body
+  merpie describe <file> --positions   ... including stored coordinates
+  merpie validate <file>...          check metadata invariants (not Mermaid syntax)
 
 change
-  merpeeps edit <file> --ops <json|file|->   apply operations
-  merpeeps layout <file> [--engine <id>]     arrange, and store the result
-  merpeeps adopt <file> --positions <json>   freeze supplied coordinates in
-  merpeeps layout-engines              list the engines, as JSON
+  merpie edit <file> --ops <json|file|->   apply operations
+  merpie layout <file> [--engine <id>]     arrange, and store the result
+  merpie adopt <file> --positions <json>   freeze supplied coordinates in
+  merpie layout-engines              list the engines, as JSON
 
 export
-  merpeeps strip <file>                print the plain mermaid to stdout
-  merpeeps bake <file>                 plain mermaid with the styling baked in
-  merpeeps svg <file>                  render to SVG — styling and icons included
-  merpeeps preview <file>              self-contained HTML, rendered by real mermaid
+  merpie strip <file>                print the plain mermaid to stdout
+  merpie bake <file>                 plain mermaid with the styling baked in
+  merpie svg <file>                  render to SVG — styling and icons included
+  merpie preview <file>              self-contained HTML, rendered by real mermaid
 
 hand over
-  merpeeps open <file>                 open it in the Merpeeps editor
+  merpie open <file>                 open it in the Merpie editor
 
 development
-  merpeeps conformance <samples.json>  run the render-free invariant suite
+  merpie conformance <samples.json>  run the render-free invariant suite
 ```
 
 `edit`, `layout` and `adopt` print to stdout and leave your file alone. Add
@@ -748,7 +781,7 @@ and `sequenceDiagram`. Sequence diagrams use ordered semantic layout instead of
 the graph engines. The legacy `flowchart-elk` directive is
 also parsed as a flowchart; it does not enable an ELK layout engine.
 
-`merpeeps capabilities` reports the source family and `canReadMetadata`,
+`merpie capabilities` reports the source family and `canReadMetadata`,
 `canEdit`, `canLayout`, `canRenderNatively` flags. This is a family-level check,
 not full syntax validation. The native adapters implement a subset of those
 grammars.
@@ -840,7 +873,7 @@ can both be endpoints. Self-relationships and parallel relations use visible
 routes rather than collapsed lines. Subgraphs have global IDs, labels, parents
 and optional local directions; removing a group retains its entities and reparents
 child groups. Populated frames follow their contents; dragging an empty frame
-stores its bounds in `x-merpeeps.layout.groups` so its location survives reopening.
+stores its bounds in `x-merpie.layout.groups` so its location survives reopening.
 Empty frames are not independently resizable. Unsupported native styling/icons are diagnosed instead of silently
 dropped. The SVG layout uses approximate font metrics; interactive entity column
 fit uses measured font widths.
@@ -996,7 +1029,7 @@ without producing a stripped file. Use `strip` explicitly when that is intended.
 A two-operation edit, without a temporary file:
 
 ```bash
-merpeeps edit diagram.mmd --write --ops \
+merpie edit diagram.mmd --write --ops \
   '[{"op":"addNode","id":"cache","label":"Redis","shape":"cylinder"},
     {"op":"connect","from":"api","to":"cache","kind":"dotted"}]'
 ```
@@ -1008,24 +1041,24 @@ diff is the change and nothing else.
 Then arrange it and hand it over:
 
 ```bash
-merpeeps layout diagram.mmd --engine tree --write
-merpeeps open diagram.mmd
+merpie layout diagram.mmd --engine tree --write
+merpie open diagram.mmd
 ```
 
-`open` finds the editor next to the `merpeeps` binary, or in the matching build
-of a working tree. Set `MERPEEPS_APP` to point it somewhere specific. It returns
+`open` finds the editor next to the `merpie` binary, or in the matching build
+of a working tree. Set `MERPIE_APP` to point it somewhere specific. It returns
 as soon as the window is starting rather than waiting for you to finish.
 
 Build the CLI as a single native binary with no runtime dependency:
 
 ```bash
-dotnet publish src/Merpeeps.Cli -c Release -r linux-x64
+dotnet publish src/Merpie.Cli -c Release -r linux-x64
 ```
 
 A useful one for CI — fail the build if a diagram's metadata is malformed:
 
 ```bash
-merpeeps validate docs/**/*.mmd
+merpie validate docs/**/*.mmd
 ```
 
 ---
@@ -1036,21 +1069,21 @@ An MCP server exposes the same operations to coding agents, so they can edit
 diagrams without a screen or a screenshot:
 
 ```
-merpeeps_describe        merpeeps_read_metadata   merpeeps_validate
-merpeeps_edit            merpeeps_layout          merpeeps_layout_engines
-merpeeps_set_positions   merpeeps_strip           merpeeps_bake
-merpeeps_svg             merpeeps_open
-merpeeps_capabilities
+merpie_describe        merpie_read_metadata   merpie_validate
+merpie_edit            merpie_layout          merpie_layout_engines
+merpie_set_positions   merpie_strip           merpie_bake
+merpie_svg             merpie_open
+merpie_capabilities
 ```
 
-Point your agent at `src/Merpeeps.Mcp/bin/Release/net10.0/Merpeeps.Mcp.dll` over
-stdio. The tools are deliberately token-cheap: `merpeeps_describe` returns a
+Point your agent at `src/Merpie.Mcp/bin/Release/net10.0/Merpie.Mcp.dll` over
+stdio. The tools are deliberately token-cheap: `merpie_describe` returns a
 compact summary rather than the whole file.
 
-Call `merpeeps_capabilities` before native editing or SVG export. Unsupported
+Call `merpie_capabilities` before native editing or SVG export. Unsupported
 native operations return `ok: false` with capabilities and a diagnostic.
-`merpeeps_validate` labels its scope as `metadata` and reports
-`syntaxValidated: false`; metadata-only tools such as `merpeeps_set_positions`
+`merpie_validate` labels its scope as `metadata` and reports
+`syntaxValidated: false`; metadata-only tools such as `merpie_set_positions`
 do not require a native adapter.
 
 Every one of those has a CLI verb, and every CLI verb has a tool, with two
@@ -1065,14 +1098,14 @@ An agent can choose a diagram's **structure**, its **colours** and its **icons**
 because all three follow from what the diagram means — a database node gets a
 database icon, related services share a colour.
 
-**Positions are different.** `merpeeps_layout` produces a defensible
+**Positions are different.** `merpie_layout` produces a defensible
 arrangement, but which of several defensible arrangements is the right one is a
 judgement, and a layout engine has no opinion about what you are trying to show.
-So the useful end of an automated workflow is `merpeeps_open`: compose the file,
+So the useful end of an automated workflow is `merpie_open`: compose the file,
 then hand it to someone with a canvas.
 
 This also means an agent writing a diagram into a chat reply should emit plain
-mermaid, or mermaid with an `x-merpeeps` block — both render identically in any
+mermaid, or mermaid with an `x-merpie` block — both render identically in any
 stock renderer. There is nothing to lose by including the metadata and nothing
 to gain by inventing coordinates for it.
 
@@ -1094,7 +1127,7 @@ pane is a comparison view only — everything else works without it. See
 [Themes](#themes-and-how-they-interact-with-your-colours).
 
 **"My positions are ignored on GitHub."** Expected — GitHub runs stock mermaid,
-which ignores `x-merpeeps`. See [Sharing the result](#sharing-the-result).
+which ignores `x-merpie`. See [Sharing the result](#sharing-the-result).
 
 **"The layout dropdown went blank when I opened a file."** The file records a
 layout engine this build doesn't offer — most likely `manual` (meaning a person

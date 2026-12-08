@@ -1,4 +1,4 @@
-// Outer loop: run the Merpeeps conformance suite against REAL mermaid.js.
+// Outer loop: run the Merpie conformance suite against REAL mermaid.js.
 //
 // mermaid.js is the oracle. Only it can answer the question the whole format
 // thesis rests on: "does a stock renderer still produce the same output?"
@@ -13,7 +13,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
-const PORT = Number(process.env.MERPEEPS_ORACLE_PORT ?? 8899);
+const PORT = Number(process.env.MERPIE_ORACLE_PORT ?? 8899);
 
 const MIME = {
   '.html': 'text/html',
@@ -51,9 +51,9 @@ async function main() {
   try {
     const { chromium } = await import('playwright');
     // Prefer an already-installed Chrome so CI need not download a browser.
-    const launch = process.env.MERPEEPS_ORACLE_CHANNEL === 'bundled'
+    const launch = process.env.MERPIE_ORACLE_CHANNEL === 'bundled'
       ? {}
-      : { channel: process.env.MERPEEPS_ORACLE_CHANNEL || 'chrome' };
+      : { channel: process.env.MERPIE_ORACLE_CHANNEL || 'chrome' };
 
     browser = await chromium.launch(launch).catch(() => chromium.launch());
 
@@ -71,7 +71,7 @@ async function main() {
       { timeout: 120_000 }).then((h) => h.jsonValue());
 
     // Guard against silent shrinkage of the tested surface.
-    const MIN_RENDERABLE = Number(process.env.MERPEEPS_MIN_RENDERABLE ?? 32);
+    const MIN_RENDERABLE = Number(process.env.MERPIE_MIN_RENDERABLE ?? 32);
     const shrunk = result.renderable < MIN_RENDERABLE;
     const unexpectedUnavailable = result.notRenderable.filter(type => type !== 'zenuml');
 

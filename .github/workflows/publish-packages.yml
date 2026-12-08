@@ -82,13 +82,16 @@ jobs:
       - name: Verify packed NuGet consumers across all 33 families and 48 dialects
         run: ./scripts/test-package-consumer.ps1 -PackageDirectory artifacts/nuget -WorkDirectory artifacts/packed-consumer
 
-      - name: Test and verify npm tarball consumer
+      - name: Test, verify consumer, and pack npm tarball
         run: |
           npm ci --prefix packages/merpie-mermaid-layout --no-audit --no-fund
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm test --prefix packages/merpie-mermaid-layout
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node oracle/package-consumer-test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path artifacts/npm -Force | Out-Null
+          npm pack ./packages/merpie-mermaid-layout --pack-destination artifacts/npm
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
@@ -97,6 +100,12 @@ jobs:
           path: |
             artifacts/nuget/*.nupkg
             artifacts/nuget/*.snupkg
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-npm-package
+          path: artifacts/npm/*.tgz
           if-no-files-found: error
 
   publish-nuget:
@@ -164,25 +173,26 @@ jobs:
         with:
           node-version: '22'
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-npm-package
+          path: artifacts/npm
+
       - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
         run: npm install -g npm@latest --no-audit --no-fund
 
-      - name: Install and test package
-        working-directory: packages/merpie-mermaid-layout
-        run: |
-          npm ci --no-audit --no-fund
-          npm test
-
       - name: Publish to npmjs.org (OIDC Trusted Publishing or NPM_TOKEN fallback)
         shell: pwsh
-        working-directory: packages/merpie-mermaid-layout
         env:
           DRY_RUN: ${{ inputs.dry_run }}
           DIST_TAG: ${{ needs.verify.outputs.npm_dist_tag }}
           FALLBACK_NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          $tarball = @(Get-ChildItem artifacts/npm/*.tgz) | Select-Object -First 1
+          if (-not $tarball) { throw 'No verified npm tarball (.tgz) found to publish.' }
+          Write-Host "Tarball ready: $($tarball.Name) (dist-tag: $($env:DIST_TAG))"
           if ($env:DRY_RUN -eq 'true') {
-            npm publish --dry-run --tag $env:DIST_TAG --access public
+            npm publish $tarball.FullName --dry-run --tag $env:DIST_TAG --access public --registry https://registry.npmjs.org/
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             exit 0
           }
@@ -195,7 +205,7 @@ jobs:
               Write-Host 'Authenticating to npmjs.org using passwordless OIDC Trusted Publishing with provenance.'
               if (Test-Path -LiteralPath $npmrc) { Remove-Item -LiteralPath $npmrc -Force }
             }
-            npm publish --provenance --tag $env:DIST_TAG --access public --registry https://registry.npmjs.org/
+            npm publish $tarball.FullName --provenance --tag $env:DIST_TAG --access public --registry https://registry.npmjs.org/
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           } finally {
             if (Test-Path -LiteralPath $npmrc) { Remove-Item -LiteralPath $npmrc -Force }

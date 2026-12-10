@@ -20,7 +20,7 @@
     <Description>Offline Mermaid reference rendering and syntax-validation assets for native hosts.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/sargeMonkey/merpeeps</RepositoryUrl>
+    <RepositoryUrl>https://github.com/sargeMonkey/merpie</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 

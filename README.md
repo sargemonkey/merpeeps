@@ -88,7 +88,7 @@ differ from the upstream renderer.
 
 The desktop targets Windows x64, Linux x64, Intel macOS and Apple Silicon macOS.
 Public desktop downloads and installers are not yet available; build from
-source using the instructions below. Follow [Releases](https://github.com/sargemonkey/merpeeps/releases)
+source using the instructions below. Follow [Releases](https://github.com/sargemonkey/merpie/releases)
 for packaged distributions.
 
 Signing/notarization and human usability/accessibility acceptance are still in
@@ -100,7 +100,7 @@ family-specific capabilities.
 Install the **.NET 10 SDK**, then run:
 
 ```text
-git clone https://github.com/sargemonkey/merpeeps.git merpie
+git clone https://github.com/sargemonkey/merpie.git merpie
 cd merpie
 cd src
 dotnet run --project Merpie.App
@@ -220,7 +220,7 @@ are retained technical identifiers. The desktop product is Merpie.
 - [Changelog](CHANGELOG.md): project changes.
 
 Report bugs and feature requests through
-[GitHub Issues](https://github.com/sargemonkey/merpeeps/issues).
+[GitHub Issues](https://github.com/sargemonkey/merpie/issues).
 
 ## License and naming
 

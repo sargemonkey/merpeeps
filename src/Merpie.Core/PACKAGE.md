@@ -157,7 +157,7 @@ permissive `Load` as proof that an imported source is syntactically valid.
 
 Core does not bundle the upstream browser renderer. `Merpie.Render` is optional
 and carries Mermaid 12.0.0 plus the separate ZenUML validation integration.
-See the [family capability and limitations table](https://github.com/sargemonkey/merpie/blob/main/docs/DIAGRAM-SUPPORT.md).
+See the [family capability and limitations table](https://github.com/devsanity-ai/merpie/blob/main/docs/DIAGRAM-SUPPORT.md).
 This prerelease is not a promise of full browser/native visual parity.
 
 ## Typed class diagrams

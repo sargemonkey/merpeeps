@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: The file format
-    url: https://github.com/sargeMonkey/merpie/blob/main/SPEC.md
+    url: https://github.com/devsanity-ai/merpie/blob/main/SPEC.md
     about: What is stored, and what a reader is required to do with it.
   - name: User guide
-    url: https://github.com/sargeMonkey/merpie/blob/main/docs/GUIDE.md
+    url: https://github.com/devsanity-ai/merpie/blob/main/docs/GUIDE.md
     about: Installing, the first ten minutes, sharing your diagrams, troubleshooting.

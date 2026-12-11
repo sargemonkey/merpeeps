@@ -4,7 +4,7 @@
 — and render them.**
 
 A Mermaid layout plugin, plus the metadata format behind it. Part of the
-[Merpie project](https://github.com/sargeMonkey/merpie), which also provides a
+[Merpie project](https://github.com/devsanity-ai/merpie), which also provides a
 visual editor for placing the boxes in the first place.
 
 ```bash
@@ -236,8 +236,8 @@ format this tool reads and writes.
 
 | | |
 |---|---|
-| [Repository](https://github.com/sargeMonkey/merpie) | Source, issues, and the full story |
-| [Visual editor](https://github.com/sargeMonkey/merpie/blob/main/docs/GUIDE.md) | A desktop app for placing the boxes — this package renders what it saves |
+| [Repository](https://github.com/devsanity-ai/merpie) | Source, issues, and the full story |
+| [Visual editor](https://github.com/devsanity-ai/merpie/blob/main/docs/GUIDE.md) | A desktop app for placing the boxes — this package renders what it saves |
 | [SPEC.md](SPEC.md) | The stored format, and what a reader must do with it |
 
 MIT licensed. Not affiliated with, endorsed by, or sponsored by Mermaid Chart

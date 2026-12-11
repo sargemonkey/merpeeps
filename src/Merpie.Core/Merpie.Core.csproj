@@ -18,9 +18,9 @@
     <PackageTags>mermaid;diagram;layout;graph;flowchart;frontmatter;merpie</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/sargeMonkey/merpie</RepositoryUrl>
+    <RepositoryUrl>https://github.com/devsanity-ai/merpie</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/sargeMonkey/merpie</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/devsanity-ai/merpie</PackageProjectUrl>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

@@ -13,9 +13,9 @@
     <PackageTags>merpie;scene;markdown;presentation;layout</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/sargeMonkey/merpie</RepositoryUrl>
+    <RepositoryUrl>https://github.com/devsanity-ai/merpie</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://github.com/sargeMonkey/merpie</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/devsanity-ai/merpie</PackageProjectUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>

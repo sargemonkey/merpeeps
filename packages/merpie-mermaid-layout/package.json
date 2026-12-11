@@ -20,12 +20,12 @@
   "author": "Merpie contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sargeMonkey/merpie.git",
+    "url": "git+https://github.com/devsanity-ai/merpie.git",
     "directory": "packages/merpie-mermaid-layout"
   },
-  "homepage": "https://github.com/sargeMonkey/merpie#readme",
+  "homepage": "https://github.com/devsanity-ai/merpie#readme",
   "bugs": {
-    "url": "https://github.com/sargeMonkey/merpie/issues"
+    "url": "https://github.com/devsanity-ai/merpie/issues"
   },
   "type": "module",
   "main": "./src/index.js",

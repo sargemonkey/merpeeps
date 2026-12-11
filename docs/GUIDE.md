@@ -28,7 +28,7 @@ MCP server and `x-merpie` metadata share the same format. The GUI executable is
 You need the **.NET 10 SDK**. Nothing else is required for the editor.
 
 ```bash
-git clone https://github.com/sargeMonkey/merpie.git merpie
+git clone https://github.com/devsanity-ai/merpie.git merpie
 cd merpie
 dotnet run --project src/Merpie.App -- docs/styled-sample.mmd
 ```
